@@ -10,7 +10,7 @@
   .app { width: 100%; max-width: 720px; background: #1e293b; border-radius: 16px; border: 1px solid #334155; overflow: hidden; display: flex; flex-direction: column; height: 90vh; max-height: 660px; }
   .header { background: linear-gradient(90deg, #6366f1, #2563eb); padding: 15px 20px; display: flex; align-items: center; justify-content: space-between; }
   .header h1 { font-size: 18px; font-weight: 700; color: #fff; }
-  .status { font-size: 12px; background: rgba(0,0,0,0.3); padding: 4px 10px; border-radius: 12px; color: #a5f3fc; }
+  .status { font-size: 12px; background: rgba(0,0,0,0.35); padding: 5px 12px; border-radius: 12px; color: #a5f3fc; font-weight: 600; }
   .chat { flex: 1; padding: 18px; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; background: #0f172a; }
   .msg { max-width: 88%; padding: 12px 16px; border-radius: 14px; font-size: 14.5px; line-height: 1.5; word-wrap: break-word; }
   .bot { background: #1e293b; color: #e2e8f0; align-self: flex-start; border: 1px solid #334155; }
@@ -27,14 +27,14 @@
 <div class="app">
   <div class="header">
     <h1>BeyinZekaTR</h1>
-    <span class="status" id="status">Hızlı Model Yükleniyor...</span>
+    <span class="status" id="status">Motor Başlatılıyor...</span>
   </div>
   <div class="chat" id="chat">
-    <div class="msg bot" id="welcome">Merhaba! Ben <b>BeyinZekaTR</b>. Hafif ve hızlı yapay zeka beynim birkaç saniye içinde hazırlanıyor...</div>
+    <div class="msg bot" id="welcome">Merhaba! Ben <b>BeyinZekaTR</b>. Yapay zeka motoru hazırlanıyor; bu sırada bile aşağıdan hemen <b>/ciz</b> komutuyla geniş HD görsel oluşturabilirsin!</div>
   </div>
   <div class="input-area">
-    <input type="text" id="inp" placeholder="Hazırlanıyor..." disabled onkeypress="if(event.key==='Enter') send()">
-    <button id="btn" onclick="send()" disabled>Gönder</button>
+    <input type="text" id="inp" placeholder="Mesaj yaz veya /ciz gün batımında Ordu sahili..." onkeypress="if(event.key==='Enter') send()">
+    <button id="btn" onclick="send()">Gönder</button>
   </div>
 </div>
 
@@ -42,53 +42,46 @@
 import { pipeline, env } from 'https://jsdelivr.net';
 
 env.allowLocalModels = false;
+env.backends.onnx.wasm.numThreads = 1;
 let generator = null;
+let isReady = false;
 
 async function initAI() {
   const statusEl = document.getElementById('status');
-  const inp = document.getElementById('inp');
-  const btn = document.getElementById('btn');
-
   try {
+    statusEl.innerText = "Dosyalar Çekiliyor...";
     generator = await pipeline('text-generation', 'HuggingFaceTB/SmolLM2-135M-Instruct', {
       dtype: 'q4',
+      device: 'wasm',
       progress_callback: (p) => {
-        if (p.status === 'progress' && p.progress) {
-          statusEl.innerText = `Yükleniyor: %${Math.round(p.progress)}`;
+        if (p.status === 'progress' && p.total) {
+          const pct = Math.round((p.loaded / p.total) * 100);
+          statusEl.innerText = `İndiriliyor: %${pct}`;
         }
       }
     });
-    statusEl.innerText = "Hazır (Hızlı AI + HD Çizim)";
+    isReady = true;
+    statusEl.innerText = "Hazır (AI + HD Çizim)";
     statusEl.style.color = "#4ade80";
-    inp.disabled = false;
-    btn.disabled = false;
-    inp.placeholder = "Soru sor veya /ciz ile geniş HD resim yaptır...";
-    document.getElementById('welcome').innerHTML = "Hazırım! Benimle sohbet edebilir veya <b>/ciz</b> yazarak (örneğin: <i>/ciz gun batiminda dag manzarasi</i>) geniş açılı gerçekçi görseller çizdirebilirsin.";
+    document.getElementById('welcome').innerHTML = "Yapay zeka beynim <b>%100 hazır!</b> Artık hem sohbet edebilir hem de <b>/ciz</b> yazarak geniş açılı HD görseller üretebilirsin.";
   } catch (err) {
-    statusEl.innerText = "Yükleme Hatası";
-    document.getElementById('welcome').innerText = "Model yüklenemedi: " + err.message;
+    statusEl.innerText = "Sadece Çizim Aktif";
+    statusEl.style.color = "#fbbf24";
+    document.getElementById('welcome').innerHTML = "Sohbet modeli telefon belleğinde sınırlandı, ancak <b>/ciz</b> komutuyla sınırsız geniş HD görsel çizmeye devam edebilirsin! (Hata: " + err.message + ")";
   }
 }
 
 window.send = async function() {
   const inp = document.getElementById('inp');
-  const btn = document.getElementById('btn');
   const txt = inp.value.trim();
-  if (!txt || !generator) return;
+  if (!txt) return;
 
   add(txt, 'user');
   inp.value = '';
-  inp.disabled = true;
-  btn.disabled = true;
 
   if (txt.toLowerCase().startsWith('/ciz')) {
     const rawPrompt = txt.slice(4).trim();
-    if (!rawPrompt) {
-      add("Örnek: /ciz uzayda astronot kedi", 'bot');
-      unlock();
-      return;
-    }
-
+    if (!rawPrompt) { add("Örnek: /ciz uzayda astronot kedi", 'bot'); return; }
     const id = add("Geniş açılı HD görsel çiziliyor...", 'bot');
     const finalPrompt = `${rawPrompt}, photorealistic, 8k resolution, cinematic lighting, ultra detailed, DSLR wide shot`;
     const seed = Math.floor(Math.random() * 999999);
@@ -102,12 +95,15 @@ window.send = async function() {
       el.innerHTML = `<div><b>"${rawPrompt}"</b> için geniş HD görsel:</div>`;
       el.appendChild(img);
       scroll();
-      unlock();
     };
     img.onerror = () => {
       document.getElementById(id).innerText = "Görsel sunucusu şu an meşgul veya ağ filtresine takıldı, tekrar dene.";
-      unlock();
     };
+    return;
+  }
+
+  if (!isReady) {
+    add("Sohbet modeli henüz yükleniyor (sağ üstten % durumunu takip edebilirsin). Bu sırada /ciz komutuyla resim yaptırabilirsin!", 'bot');
     return;
   }
 
@@ -117,24 +113,13 @@ window.send = async function() {
       { role: "system", content: "Sen BeyinZekaTR adında Türkçe konuşan yardımsever bir asistansın. Kısa ve net Türkçe cevap ver." },
       { role: "user", content: txt }
     ];
-    const out = await generator(messages, { max_new_tokens: 180, temperature: 0.7 });
-    const reply = out[0].generated_text.at(-1).content;
-    document.getElementById(id).innerText = reply;
+    const out = await generator(messages, { max_new_tokens: 150, temperature: 0.7 });
+    document.getElementById(id).innerText = out[0].generated_text.at(-1).content;
   } catch (e) {
     document.getElementById(id).innerText = "Hata: " + e.message;
   }
-
-  unlock();
   scroll();
 };
-
-function unlock() {
-  const inp = document.getElementById('inp');
-  const btn = document.getElementById('btn');
-  inp.disabled = false;
-  btn.disabled = false;
-  inp.focus();
-}
 
 function add(t, who) {
   const c = document.getElementById('chat');
