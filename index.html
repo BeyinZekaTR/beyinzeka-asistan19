@@ -2,468 +2,103 @@
 <html lang="tr">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>BeyinZekaTR 4.0 Pro</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BeyinZekaTR</title>
 <style>
-  * {
-    box-sizing: border-box;
-    margin: 0;
-    padding: 0;
-    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
-  }
-
-  html, body {
-    width: 100%;
-    height: 100%;
-    background-color: #0d1117;
-    color: #f0f6fc;
-    overflow: hidden;
-  }
-
-  .layout {
-    display: flex;
-    width: 100%;
-    height: 100dvh;
-  }
-
-  /* Sol Kenar Çubuğu (Yeni Sohbet & Geçmiş) */
-  .sidebar {
-    width: 260px;
-    background-color: #090c10;
-    border-right: 1px solid #21262d;
-    display: flex;
-    flex-direction: column;
-    padding: 14px;
-    transition: transform 0.25s ease;
-    z-index: 100;
-  }
-
-  @media (max-width: 768px) {
-    .sidebar {
-      position: fixed;
-      top: 0;
-      left: 0;
-      bottom: 0;
-      transform: translateX(-100%);
-    }
-    .sidebar.open {
-      transform: translateX(0);
-    }
-  }
-
-  .new-chat-btn {
-    width: 100%;
-    padding: 12px 14px;
-    background-color: #161b22;
-    color: #ffffff;
-    border: 1px solid #30363d;
-    border-radius: 10px;
-    font-size: 14.5px;
-    font-weight: 600;
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    transition: background 0.2s;
-  }
-
-  .new-chat-btn:hover {
-    background-color: #21262d;
-  }
-
-  .history-title {
-    font-size: 11.5px;
-    color: #8b949e;
-    margin: 18px 0 8px 6px;
-    text-transform: uppercase;
-    letter-spacing: 0.6px;
-  }
-
-  .history-list {
-    flex: 1;
-    overflow-y: auto;
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-  }
-
-  .history-item {
-    padding: 10px 12px;
-    border-radius: 8px;
-    font-size: 13.5px;
-    color: #c9d1d9;
-    cursor: pointer;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-
-  .history-item:hover, .history-item.active {
-    background-color: #161b22;
-    color: #ffffff;
-  }
-
-  /* Ana Sohbet Ekranı */
-  .main-area {
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-    height: 100%;
-    background-color: #0d1117;
-    position: relative;
-  }
-
-  .topbar {
-    height: 58px;
-    padding: 0 18px;
-    border-bottom: 1px solid #21262d;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    background-color: #0d1117;
-    flex-shrink: 0;
-  }
-
-  .topbar-left {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-  }
-
-  .menu-btn {
-    display: none;
-    background: #161b22;
-    border: 1px solid #30363d;
-    color: #fff;
-    padding: 7px 11px;
-    border-radius: 8px;
-    font-size: 16px;
-    cursor: pointer;
-  }
-
-  @media (max-width: 768px) {
-    .menu-btn {
-      display: inline-block;
-    }
-  }
-
-  .model-badge {
-    font-size: 16px;
-    font-weight: 700;
-    color: #ffffff;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-  }
-
-  .model-tag {
-    background: linear-gradient(90deg, #2563eb, #38bdf8);
-    color: #fff;
-    font-size: 11px;
-    padding: 3px 8px;
-    border-radius: 6px;
-  }
-
-  /* Sohbet Akışı */
-  .chat-scroll {
-    flex: 1;
-    overflow-y: auto;
-    padding: 20px 16px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-  }
-
-  .chat-inner {
-    width: 100%;
-    max-width: 780px;
-    display: flex;
-    flex-direction: column;
-    gap: 18px;
-  }
-
-  /* Karşılama Ekranı & Örnek Kartlar */
-  .welcome-box {
-    text-align: center;
-    margin-top: 20px;
-    margin-bottom: 10px;
-  }
-
-  .welcome-logo {
-    width: 54px;
-    height: 54px;
-    margin: 0 auto 14px;
-    border-radius: 16px;
-    background: linear-gradient(135deg, #2563eb, #38bdf8);
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    font-size: 22px;
-    font-weight: 800;
-    color: #fff;
-  }
-
-  .welcome-box h2 {
-    font-size: 22px;
-    margin-bottom: 18px;
-    color: #ffffff;
-  }
-
-  .cards-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(165px, 1fr));
-    gap: 10px;
-    text-align: left;
-  }
-
-  .prompt-card {
-    background-color: #161b22;
-    border: 1px solid #30363d;
-    padding: 13px;
-    border-radius: 12px;
-    cursor: pointer;
-    transition: border-color 0.2s, background 0.2s;
-  }
-
-  .prompt-card:hover {
-    background-color: #1f242c;
-    border-color: #38bdf8;
-  }
-
-  .prompt-card strong {
-    display: block;
-    font-size: 13.5px;
-    color: #58a6ff;
-    margin-bottom: 4px;
-  }
-
-  .prompt-card span {
-    font-size: 12.5px;
-    color: #8b949e;
-  }
-
-  /* Mesaj Balonları */
-  .msg-row {
-    display: flex;
-    gap: 12px;
-    width: 100%;
-    align-items: flex-start;
-  }
-
-  .msg-row.user {
-    justify-content: flex-end;
-  }
-
-  .avatar {
-    width: 34px;
-    height: 34px;
-    border-radius: 10px;
-    background: linear-gradient(135deg, #2563eb, #38bdf8);
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    font-weight: 800;
-    font-size: 13px;
-    flex-shrink: 0;
-  }
-
-  .bubble {
-    max-width: 82%;
-    padding: 13px 17px;
-    border-radius: 16px;
-    font-size: 15px;
-    line-height: 1.55;
-    word-wrap: break-word;
-  }
-
-  .msg-row.bot .bubble {
-    background-color: #161b22;
-    border: 1px solid #30363d;
-    color: #e6edf3;
-    border-top-left-radius: 4px;
-  }
-
-  .msg-row.user .bubble {
-    background-color: #2563eb;
-    color: #ffffff;
-    border-top-right-radius: 4px;
-  }
-
-  .gen-media {
-    width: 100%;
-    max-width: 520px;
-    border-radius: 12px;
-    margin-top: 10px;
-    display: block;
-    border: 1px solid #30363d;
-  }
-
-  .dl-btn {
-    display: inline-block;
-    margin-top: 8px;
-    padding: 6px 12px;
-    background-color: #238636;
-    color: #ffffff;
-    border-radius: 8px;
-    font-size: 12.5px;
-    font-weight: 600;
-    text-decoration: none;
-  }
-
-  /* Alt Giriş Alanı (Garanti Basılan Gönder Tuşu) */
-  .input-dock {
-    padding: 14px 16px 18px;
-    background-color: #0d1117;
-    border-top: 1px solid #21262d;
-    display: flex;
-    justify-content: center;
-    flex-shrink: 0;
-    z-index: 60;
-  }
-
-  .input-box {
-    width: 100%;
-    max-width: 780px;
-    background-color: #161b22;
-    border: 1.5px solid #30363d;
-    border-radius: 16px;
-    padding: 8px 10px 8px 16px;
-    display: flex;
-    align-items: center;
-    gap: 10px;
-  }
-
-  .input-box:focus-within {
-    border-color: #38bdf8;
-  }
-
-  .input-box input {
-    flex: 1;
-    min-width: 0;
-    height: 42px;
-    background: transparent;
-    border: none;
-    color: #ffffff;
-    font-size: 15.5px;
-    outline: none;
-  }
-
-  .send-btn {
-    height: 42px;
-    padding: 0 20px;
-    border-radius: 11px;
-    border: none;
-    background: linear-gradient(135deg, #38bdf8, #2563eb);
-    color: #ffffff;
-    font-weight: 700;
-    font-size: 15px;
-    cursor: pointer;
-    flex-shrink: 0;
-    touch-action: manipulation;
-  }
-
-  .send-btn:active {
-    opacity: 0.8;
-  }
-
-  .overlay {
-    display: none;
-    position: fixed;
-    inset: 0;
-    background: rgba(0,0,0,0.6);
-    z-index: 90;
-  }
-  .overlay.show {
-    display: block;
-  }
+  body { background: #0f172a; color: #fff; font-family: Arial, sans-serif; margin: 0; padding: 15px; }
+  .header { display: flex; justify-content: space-between; align-items: center; background: #1e293b; padding: 12px 16px; border-radius: 12px; margin-bottom: 12px; }
+  .chat { height: 60vh; overflow-y: auto; background: #0b1120; border: 1px solid #334155; border-radius: 12px; padding: 15px; margin-bottom: 12px; }
+  .msg { padding: 10px 14px; border-radius: 12px; margin-bottom: 10px; max-width: 85%; line-height: 1.4; }
+  .bot { background: #1e293b; border: 1px solid #334155; }
+  .user { background: #2563eb; margin-left: auto; }
+  .bar { display: flex; gap: 8px; }
+  input { flex: 1; padding: 14px; font-size: 16px; border-radius: 10px; border: 1px solid #475569; background: #1e293b; color: #fff; }
+  button { padding: 14px 22px; font-size: 16px; font-weight: bold; border-radius: 10px; border: none; background: #38bdf8; color: #000; cursor: pointer; }
+  img { max-width: 100%; border-radius: 10px; margin-top: 8px; display: block; }
 </style>
 </head>
 <body>
 
-<div class="overlay" id="overlay" onclick="toggleMenu()"></div>
-
-<div class="layout">
-  <!-- Sol Menü -->
-  <aside class="sidebar" id="sidebar">
-    <button type="button" class="new-chat-btn" onclick="yeniSohbet()">+ Yeni Sohbet</button>
-    <div class="history-title">Sohbet Geçmişi</div>
-    <div class="history-list" id="historyList"></div>
-  </aside>
-
-  <!-- Sağ Ana Ekran -->
-  <div class="main-area">
-    <header class="topbar">
-      <div class="topbar-left">
-        <button type="button" class="menu-btn" onclick="toggleMenu()">☰</button>
-        <div class="model-badge">BeyinZekaTR <span class="model-tag">4.0 Pro</span></div>
-      </div>
-      <span style="color:#3fb950; font-size:13px; font-weight:600;">● Çevrimiçi</span>
-    </header>
-
-    <div class="chat-scroll" id="chatScroll">
-      <div class="chat-inner" id="chatInner"></div>
-    </div>
-
-    <div class="input-dock">
-      <div class="input-box">
-        <input type="text" id="msgInput" placeholder="BeyinZekaTR'ye mesaj yaz veya /ciz kullan..." autocomplete="off" onkeydown="if(event.key==='Enter'){event.preventDefault(); gonderMesaj();}">
-        <button type="button" class="send-btn" onclick="gonderMesaj()">Gönder ↑</button>
-      </div>
-    </div>
-  </div>
+<div class="header">
+  <strong style="font-size:18px; color:#38bdf8;">BeyinZekaTR</strong>
+  <button type="button" style="padding:8px 12px; font-size:13px; background:#334155; color:#fff;" onclick="document.getElementById('chat').innerHTML=''">Yeni Sohbet</button>
 </div>
 
+<div class="chat" id="chat">
+  <div class="msg bot">Merhaba! Ben <b>BeyinZekaTR</b>. Şimdi kutuya yazıp <b>Gönder</b> tuşuna basabilirsin.</div>
+</div>
+
+<form class="bar" onsubmit="gonder(event)">
+  <input type="text" id="inp" placeholder="Mesaj yaz veya /ciz Ordu...">
+  <button type="submit">Gönder</button>
+</form>
+
 <script>
-let sohbetler = JSON.parse(localStorage.getItem("bz_sohbetler") || "[]");
-let aktifId = null;
+async function gonder(e) {
+  e.preventDefault();
+  var inp = document.getElementById("inp");
+  var chat = document.getElementById("chat");
+  var txt = inp.value.trim();
+  if (!txt) return;
 
-function toggleMenu() {
-  document.getElementById("sidebar").classList.toggle("open");
-  document.getElementById("overlay").classList.toggle("show");
-}
+  chat.innerHTML += '<div class="msg user">' + txt + '</div>';
+  inp.value = "";
+  chat.scrollTop = chat.scrollHeight;
 
-function kaydet() {
-  localStorage.setItem("bz_sohbetler", JSON.stringify(sohbetler));
-  gecmisiCiz();
-}
+  var low = txt.toLowerCase();
 
-function gecmisiCiz() {
-  const list = document.getElementById("historyList");
-  list.innerHTML = "";
-  sohbetler.forEach(s => {
-    const item = document.createElement("div");
-    item.className = "history-item" + (s.id === aktifId ? " active" : "");
-    item.innerText = s.baslik;
-    item.onclick = () => {
-      aktifId = s.id;
-      ekraniYenile();
-      if (window.innerWidth <= 768) toggleMenu();
-    };
-    list.appendChild(item);
-  });
-}
-
-function yeniSohbet() {
-  const id = "chat_" + Date.now();
-  sohbetler.unshift({ id: id, baslik: "Yeni Sohbet", mesajlar: [] });
-  aktifId = id;
-  kaydet();
-  ekraniYenile();
-  if (window.innerWidth <= 768 && document.getElementById("sidebar").classList.contains("open")) {
-    toggleMenu();
+  if (low.startsWith("/ciz")) {
+    var k = txt.slice(4).trim() || "Doğa";
+    var id = "b" + Date.now();
+    chat.innerHTML += '<div class="msg bot" id="' + id + '">Görsel hazırlanıyor...</div>';
+    chat.scrollTop = chat.scrollHeight;
+    try {
+      var r = await fetch("https://wikipedia.org" + encodeURIComponent(k) + "&gsrlimit=5&prop=pageimages&pithumbsize=800&format=json&origin=*");
+      var d = await r.json();
+      if (d.query && d.query.pages) {
+        var p = Object.values(d.query.pages);
+        for (var i = 0; i < p.length; i++) {
+          if (p[i].thumbnail && p[i].thumbnail.source) {
+            document.getElementById(id).innerHTML = '<b>' + k + '</b>:<img src="' + p[i].thumbnail.source + '">';
+            chat.scrollTop = chat.scrollHeight;
+            return;
+          }
+        }
+      }
+    } catch (err) {}
+    document.getElementById(id).innerText = k + " için görsel bulunamadı, başka kelime dene (ör: /ciz Ordu).";
+    return;
   }
+
+  if (low.includes("merhaba") || low.includes("selam")) {
+    chat.innerHTML += '<div class="msg bot">Merhaba! Sana nasıl yardımcı olabilirim?</div>';
+    chat.scrollTop = chat.scrollHeight;
+    return;
+  }
+
+  var id2 = "b" + Date.now();
+  chat.innerHTML += '<div class="msg bot" id="' + id2 + '">Araştırılıyor...</div>';
+  chat.scrollTop = chat.scrollHeight;
+
+  try {
+    var q = txt.replace(/(nedir|kimdir|hakkında|anlat|\?)/gi, "").trim();
+    var r1 = await fetch("https://wikipedia.org" + encodeURIComponent(q || txt) + "&format=json&origin=*");
+    var d1 = await r1.json();
+    if (d1.query && d1.query.search.length > 0) {
+      var r2 = await fetch("https://wikipedia.org" + encodeURIComponent(d1.query.search[0].title));
+      var d2 = await r2.json();
+      if (d2.extract) {
+        document.getElementById(id2).innerText = d2.extract;
+        chat.scrollTop = chat.scrollHeight;
+        return;
+      }
+    }
+  } catch (err) {}
+
+  document.getElementById(id2).innerText = "Mesajın alındı: " + txt;
+  chat.scrollTop = chat.scrollHeight;
 }
+</script>
 
-function ekraniYenile() {
-  const inner = document.getElementById("chatInner");
-  inner.innerHTML = "";
-  const aktif = sohbetler.find(s => s.id === aktifId);
-
-  if (!aktif || aktif.mesajlar.length === 0) {
-    inner.innerHTML = `
-      <div class="welcome-box">
-        <div class="welcome-logo">BZ</div>
-        <h2>Merhaba! Ben BeyinZekaTR. Bugün sana nasıl yardımcı olabilirim?</h2>
-        <div class="cards-grid">
-          <div class="prompt-card" onclick="ornekGonder('/ciz uzay ve gezegenler')">
-            <strong>Görsel Oluştur</strong>
+</body>
+</html>
