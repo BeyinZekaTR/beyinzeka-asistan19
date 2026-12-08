@@ -18,7 +18,6 @@
   .input-area { padding: 14px; background: #1e293b; border-top: 1px solid #334155; display: flex; gap: 10px; }
   input { flex: 1; padding: 11px 14px; border-radius: 10px; border: 1px solid #475569; background: #0f172a; color: #fff; font-size: 14px; outline: none; }
   button { background: #6366f1; color: #fff; border: none; padding: 0 22px; border-radius: 10px; font-weight: 700; cursor: pointer; }
-  button:disabled { background: #475569; cursor: not-allowed; }
   .gen-img { width: 100%; border-radius: 10px; margin-top: 8px; display: block; border: 1px solid #475569; }
 </style>
 </head>
@@ -27,10 +26,10 @@
 <div class="app">
   <div class="header">
     <h1>BeyinZekaTR</h1>
-    <span class="status" id="status">Motor Başlatılıyor...</span>
+    <span class="status" id="status">Motor Hazırlanıyor...</span>
   </div>
   <div class="chat" id="chat">
-    <div class="msg bot" id="welcome">Merhaba! Ben <b>BeyinZekaTR</b>. Yapay zeka motoru hazırlanıyor; bu sırada bile aşağıdan hemen <b>/ciz</b> komutuyla geniş HD görsel oluşturabilirsin!</div>
+    <div class="msg bot" id="welcome">Merhaba! Ben <b>BeyinZekaTR</b>. Şu an yapay zeka beynim hazırlanıyor; bu sırada bile aşağıdan hemen <b>/ciz</b> komutuyla geniş HD görsel oluşturabilirsin!</div>
   </div>
   <div class="input-area">
     <input type="text" id="inp" placeholder="Mesaj yaz veya /ciz gün batımında Ordu sahili..." onkeypress="if(event.key==='Enter') send()">
@@ -38,40 +37,20 @@
   </div>
 </div>
 
-<script type="module">
-import { pipeline, env } from 'https://jsdelivr.net';
-
-env.allowLocalModels = false;
-env.backends.onnx.wasm.numThreads = 1;
+<script>
 let generator = null;
 let isReady = false;
 
-async function initAI() {
-  const statusEl = document.getElementById('status');
-  try {
-    statusEl.innerText = "Dosyalar Çekiliyor...";
-    generator = await pipeline('text-generation', 'HuggingFaceTB/SmolLM2-135M-Instruct', {
-      dtype: 'q4',
-      device: 'wasm',
-      progress_callback: (p) => {
-        if (p.status === 'progress' && p.total) {
-          const pct = Math.round((p.loaded / p.total) * 100);
-          statusEl.innerText = `İndiriliyor: %${pct}`;
-        }
-      }
-    });
-    isReady = true;
-    statusEl.innerText = "Hazır (AI + HD Çizim)";
-    statusEl.style.color = "#4ade80";
-    document.getElementById('welcome').innerHTML = "Yapay zeka beynim <b>%100 hazır!</b> Artık hem sohbet edebilir hem de <b>/ciz</b> yazarak geniş açılı HD görseller üretebilirsin.";
-  } catch (err) {
-    statusEl.innerText = "Sadece Çizim Aktif";
-    statusEl.style.color = "#fbbf24";
-    document.getElementById('welcome').innerHTML = "Sohbet modeli telefon belleğinde sınırlandı, ancak <b>/ciz</b> komutuyla sınırsız geniş HD görsel çizmeye devam edebilirsin! (Hata: " + err.message + ")";
-  }
+function add(t, who) {
+  const c = document.getElementById('chat');
+  const d = document.createElement('div');
+  const id = 'm' + Date.now() + Math.floor(Math.random()*100);
+  d.id = id; d.className = 'msg ' + who; d.innerText = t;
+  c.appendChild(d); scroll(); return id;
 }
+function scroll() { const c = document.getElementById('chat'); c.scrollTop = c.scrollHeight; }
 
-window.send = async function() {
+async function send() {
   const inp = document.getElementById('inp');
   const txt = inp.value.trim();
   if (!txt) return;
@@ -81,7 +60,7 @@ window.send = async function() {
 
   if (txt.toLowerCase().startsWith('/ciz')) {
     const rawPrompt = txt.slice(4).trim();
-    if (!rawPrompt) { add("Örnek: /ciz uzayda astronot kedi", 'bot'); return; }
+    if (!rawPrompt) { add("Örnek: /ciz gün batımında Ordu sahili", 'bot'); return; }
     const id = add("Geniş açılı HD görsel çiziliyor...", 'bot');
     const finalPrompt = `${rawPrompt}, photorealistic, 8k resolution, cinematic lighting, ultra detailed, DSLR wide shot`;
     const seed = Math.floor(Math.random() * 999999);
@@ -103,7 +82,7 @@ window.send = async function() {
   }
 
   if (!isReady) {
-    add("Sohbet modeli henüz yükleniyor (sağ üstten % durumunu takip edebilirsin). Bu sırada /ciz komutuyla resim yaptırabilirsin!", 'bot');
+    add("Sohbet modeli şu an arka planda yükleniyor (sağ üstten takip edebilirsin). Bu sırada /ciz komutuyla resim yaptırabilirsin!", 'bot');
     return;
   }
 
@@ -119,18 +98,40 @@ window.send = async function() {
     document.getElementById(id).innerText = "Hata: " + e.message;
   }
   scroll();
-};
-
-function add(t, who) {
-  const c = document.getElementById('chat');
-  const d = document.createElement('div');
-  const id = 'm' + Date.now();
-  d.id = id; d.className = 'msg ' + who; d.innerText = t;
-  c.appendChild(d); scroll(); return id;
 }
-function scroll() { const c = document.getElementById('chat'); c.scrollTop = c.scrollHeight; }
+</script>
 
-initAI();
+<script type="module">
+import { pipeline, env } from 'https://jsdelivr.net';
+
+env.allowLocalModels = false;
+
+async function startModel() {
+  const statusEl = document.getElementById('status');
+  try {
+    statusEl.innerText = "İndiriliyor...";
+    window.generator = await pipeline('text-generation', 'HuggingFaceTB/SmolLM2-135M-Instruct', {
+      dtype: 'q4',
+      progress_callback: (p) => {
+        if (p.status === 'progress' && p.total) {
+          const pct = Math.round((p.loaded / p.total) * 100);
+          statusEl.innerText = `İndiriliyor: %${pct}`;
+        }
+      }
+    });
+    generator = window.generator;
+    isReady = true;
+    statusEl.innerText = "Hazır (AI + HD Çizim)";
+    statusEl.style.color = "#4ade80";
+    document.getElementById('welcome').innerHTML = "Yapay zeka beynim <b>%100 hazır!</b> Artık hem sohbet edebilir hem de <b>/ciz</b> yazarak geniş açılı HD görseller üretebilirsin.";
+  } catch (err) {
+    statusEl.innerText = "Çizim Modu Aktif";
+    statusEl.style.color = "#fbbf24";
+    document.getElementById('welcome').innerHTML = "Sohbet modeli ağ sınırına takıldı, ancak <b>/ciz</b> komutuyla sınırsız geniş HD görsel çizmeye devam edebilirsin!";
+  }
+}
+
+startModel();
 </script>
 
 </body>
