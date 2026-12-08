@@ -3,616 +3,295 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>BeyinZekaTR - Süper Yapay Zeka & HD Stüdyo</title>
+<title>BeyinZekaTR - AI Asistan</title>
 <style>
-  :root {
-    --bg-main: #060913;
-    --bg-panel: #0f172a;
-    --bg-card: #1e293b;
-    --accent: #38bdf8;
-    --accent-2: #6366f1;
-    --text-main: #f8fafc;
-    --text-muted: #94a3b8;
-    --border: #334155;
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
   }
-  * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
-  body {
-    background: radial-gradient(circle at top, #1e1b4b 0%, var(--bg-main) 65%);
-    color: var(--text-main);
+  html, body {
+    width: 100%;
+    height: 100%;
+    background-color: #0b1120;
+    color: #f8fafc;
     display: flex;
     justify-content: center;
     align-items: center;
-    min-height: 100vh;
-    padding: 8px;
-  }
-  .container {
-    width: 100%;
-    max-width: 820px;
-    height: 94vh;
-    max-height: 760px;
-    background: var(--bg-panel);
-    border: 1px solid var(--border);
-    border-radius: 20px;
-    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.75);
-    display: flex;
-    flex-direction: column;
     overflow: hidden;
   }
-  .topbar {
-    background: linear-gradient(135deg, #1d4ed8 0%, #4338ca 50%, #6d28d9 100%);
-    padding: 16px 22px;
+  .app-container {
+    width: 100%;
+    max-width: 760px;
+    height: 100%;
+    max-height: 750px;
+    background-color: #1e293b;
+    display: flex;
+    flex-direction: column;
+    border-left: 1px solid #334155;
+    border-right: 1px solid #334155;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+  }
+  @media (min-width: 768px) {
+    .app-container {
+      height: 92vh;
+      border-radius: 18px;
+      border: 1px solid #334155;
+    }
+  }
+  .header {
+    background: linear-gradient(135deg, #2563eb, #4f46e5);
+    padding: 16px 20px;
     display: flex;
     justify-content: space-between;
     align-items: center;
-    border-bottom: 1px solid rgba(255,255,255,0.12);
+    flex-shrink: 0;
   }
-  .brand { display: flex; align-items: center; gap: 12px; }
-  .logo-circle {
-    width: 40px; height: 40px; border-radius: 12px;
-    background: rgba(255,255,255,0.18);
-    display: flex; align-items: center; justify-content: center;
-    font-weight: 900; font-size: 18px; color: #fff;
-    box-shadow: inset 0 0 10px rgba(255,255,255,0.2);
+  .header-title {
+    font-size: 19px;
+    font-weight: 700;
+    color: #ffffff;
+    letter-spacing: 0.3px;
   }
-  .brand-text h1 { font-size: 18px; font-weight: 800; letter-spacing: 0.3px; color: #fff; }
-  .brand-text p { font-size: 11.5px; color: #cbd5e1; margin-top: 2px; }
-  .controls { display: flex; gap: 8px; align-items: center; }
-  .status-pill {
-    background: rgba(16, 185, 129, 0.2);
-    border: 1px solid rgba(52, 211, 153, 0.4);
-    color: #6ee7b7;
+  .header-badge {
+    background-color: rgba(0, 0, 0, 0.3);
+    color: #4ade80;
+    font-size: 12px;
+    font-weight: 600;
     padding: 5px 12px;
     border-radius: 20px;
-    font-size: 11.5px;
-    font-weight: 700;
-    display: flex;
-    align-items: center;
-    gap: 6px;
   }
-  .dot { width: 8px; height: 8px; background: #34d399; border-radius: 50%; animation: pulse 1.8s infinite; }
-  @keyframes pulse { 0% { opacity: 1; } 50% { opacity: 0.3; } 100% { opacity: 1; } }
-  .clear-btn {
-    background: rgba(15, 23, 42, 0.45);
-    color: #e2e8f0;
-    border: 1px solid rgba(255,255,255,0.15);
-    padding: 6px 12px;
-    border-radius: 10px;
-    font-size: 12px;
-    cursor: pointer;
-    transition: 0.2s;
-  }
-  .clear-btn:hover { background: rgba(239, 68, 68, 0.7); color: #fff; }
-
-  .quick-bar {
-    background: #0b1120;
-    padding: 10px 16px;
-    display: flex;
-    gap: 8px;
-    overflow-x: auto;
-    border-bottom: 1px solid var(--border);
-  }
-  .quick-bar::-webkit-scrollbar { height: 4px; }
-  .quick-bar::-webkit-scrollbar-thumb { background: #334155; border-radius: 4px; }
-  .chip {
-    background: var(--bg-card);
-    color: #cbd5e1;
-    border: 1px solid var(--border);
-    padding: 6px 12px;
-    border-radius: 16px;
-    font-size: 12px;
-    white-space: nowrap;
-    cursor: pointer;
-    transition: 0.2s;
-  }
-  .chip:hover { background: var(--accent-2); color: #fff; border-color: var(--accent-2); }
-
-  .chat-area {
+  .chat-box {
     flex: 1;
     padding: 20px;
     overflow-y: auto;
     display: flex;
     flex-direction: column;
     gap: 14px;
-    background: var(--bg-main);
+    background-color: #0f172a;
+    scroll-behavior: smooth;
   }
   .msg {
-    max-width: 86%;
-    padding: 14px 18px;
+    max-width: 82%;
+    padding: 13px 17px;
     border-radius: 16px;
-    font-size: 14.5px;
-    line-height: 1.6;
+    font-size: 15px;
+    line-height: 1.55;
     word-wrap: break-word;
-    animation: fadeIn 0.25s ease;
   }
-  @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
   .bot {
-    background: var(--bg-card);
+    background-color: #1e293b;
     color: #f1f5f9;
     align-self: flex-start;
+    border: 1px solid #334155;
     border-bottom-left-radius: 4px;
-    border: 1px solid var(--border);
   }
   .user {
-    background: linear-gradient(135deg, #2563eb, #4f46e5);
-    color: #fff;
+    background-color: #3b82f6;
+    color: #ffffff;
     align-self: flex-end;
     border-bottom-right-radius: 4px;
-    box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
   }
-  .gen-img {
+  .input-wrapper {
     width: 100%;
+    padding: 14px 16px;
+    background-color: #1e293b;
+    border-top: 1px solid #334155;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-shrink: 0;
+  }
+  .input-center {
+    width: 100%;
+    max-width: 680px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 10px;
+    margin: 0 auto;
+  }
+  input[type="text"] {
+    flex: 1;
+    min-width: 0;
+    padding: 13px 16px;
+    border-radius: 12px;
+    border: 1px solid #475569;
+    background-color: #0f172a;
+    color: #ffffff;
+    font-size: 15px;
+    outline: none;
+  }
+  input[type="text"]:focus {
+    border-color: #38bdf8;
+  }
+  button.send-btn {
+    padding: 13px 22px;
+    border-radius: 12px;
+    border: none;
+    background: linear-gradient(135deg, #38bdf8, #2563eb);
+    color: #ffffff;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: opacity 0.2s;
+  }
+  button.send-btn:active {
+    opacity: 0.85;
+  }
+  .art-canvas {
+    width: 100%;
+    max-width: 480px;
+    height: auto;
     border-radius: 12px;
     margin-top: 10px;
     display: block;
     border: 1px solid #475569;
-    box-shadow: 0 8px 20px rgba(0,0,0,0.4);
   }
-  .img-actions {
-    display: flex;
-    gap: 10px;
-    margin-top: 10px;
-  }
-  .action-btn {
-    background: #10b981;
-    color: #064e3b;
-    padding: 7px 14px;
-    border-radius: 8px;
-    font-size: 12.5px;
-    font-weight: 700;
-    text-decoration: none;
-    border: none;
-    cursor: pointer;
-    display: inline-flex;
-    align-items: center;
-    gap: 5px;
-  }
-  .action-btn:hover { background: #34d399; }
-
-  .input-box {
-    background: var(--bg-panel);
-    padding: 14px 18px;
-    border-top: 1px solid var(--border);
-    display: flex;
-    gap: 10px;
-    align-items: center;
-  }
-  input[type="text"] {
-    flex: 1;
-    padding: 13px 16px;
-    border-radius: 12px;
-    border: 1px solid #475569;
-    background: var(--bg-main);
-    color: #fff;
-    font-size: 14.5px;
-    outline: none;
-    transition: 0.2s;
-  }
-  input[type="text"]:focus { border-color: var(--accent); box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.2); }
-  .send-btn {
-    background: linear-gradient(135deg, #38bdf8, #2563eb);
-    color: #fff;
-    border: none;
-    padding: 13px 24px;
-    border-radius: 12px;
-    font-weight: 700;
-    font-size: 14.5px;
-    cursor: pointer;
-    transition: 0.2s;
-  }
-  .send-btn:hover { transform: translateY(-1px); filter: brightness(1.1); }
-  .send-btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
 </style>
 </head>
 <body>
 
-<div class="container">
-  <div class="topbar">
-    <div class="brand">
-      <div class="logo-circle">BZ</div>
-      <div class="brand-text">
-        <h1>BeyinZekaTR</h1>
-        <p>Çoklu Yapay Zeka & HD Görsel Stüdyosu</p>
-      </div>
-    </div>
-    <div class="controls">
-      <div class="status-pill"><span class="dot"></span> 0 MB • Hazır</div>
-      <button class="clear-btn" onclick="clearChat()">Temizle</button>
-    </div>
+<div class="app-container">
+  <div class="header">
+    <div class="header-title">BeyinZekaTR</div>
+    <div class="header-badge">● Çevrimiçi</div>
   </div>
 
-  <div class="quick-bar">
-    <button class="chip" onclick="quickAsk('Merhaba, kendini tanıtır mısın?')">👋 Merhaba de</button>
-    <button class="chip" onclick="quickAsk('/ciz gün batımında Ordu sahili ve dalgalar, sinematik')">🎨 Ordu Sahili Çiz</button>
-    <button class="chip" onclick="quickAsk('/ciz uzayda süzülen neon ışıklı fütüristik şehir')">🚀 Fütüristik Şehir</button>
-    <button class="chip" onclick="quickAsk('Bana ilginç bir bilimsel bilgi ver')">🧠 İlginç Bilgi</button>
-    <button class="chip" onclick="quickAsk('/ciz yağmurlu gecede eski bir İstanbul sokağı, gerçekçi')">🌧️ İstanbul Gecesi</button>
+  <div class="chat-box" id="chatBox">
+    <div class="msg bot">Merhaba! Ben <b>BeyinZekaTR</b>. Mesaj kutusunu tam ortaya sabitledim. Bana her konuda soru sorabilir, sohbet edebilir, hesap yaptırabilir veya <b>/ciz uzay</b>, <b>/ciz deniz</b>, <b>/ciz dag</b>, <b>/ciz sehir</b> yazarak çizim yaptırabilirsin!</div>
   </div>
 
-  <div class="chat-area" id="chatArea">
-    <div class="msg bot">
-      Merhaba! Ben <b>BeyinZekaTR</b>. Hiçbir indirme beklemesi olmadan anında hazırım!<br><br>
-      • Benimle her konuda <b>akıcı Türkçe sohbet edebilir</b>, soru sorabilir, hikaye veya kod yazdırabilirsin.<br>
-      • Başına <b>/ciz</b> yazarak (veya üstteki hazır butonlara basarak) <b>yüksek kaliteli, geniş açılı gerçekçi görseller</b> oluşturabilirsin.
+  <div class="input-wrapper">
+    <div class="input-center">
+      <input type="text" id="userInput" placeholder="Mesajını buraya yaz..." autocomplete="off" onkeypress="if(event.key==='Enter') handleSend()">
+      <button class="send-btn" onclick="handleSend()">Gönder</button>
     </div>
-  </div>
-
-  <div class="input-box">
-    <input type="text" id="userInput" placeholder="Bir soru sor veya /ciz ile hayalindeki sahneyi tarif et..." onkeypress="if(event.key==='Enter') handleSend()">
-    <button class="send-btn" id="sendBtn" onclick="handleSend()">Gönder</button>
   </div>
 </div>
 
 <script>
-const chatArea = document.getElementById('chatArea');
-const userInput = document.getElementById('userInput');
-const sendBtn = document.getElementById('sendBtn');
-let chatHistory = [];
+const sohbetVeritabani = [
+  { kelimeler: ["merhaba", "selam", "slm", "hey", "günaydın", "iyi akşamlar", "iyi geceler"], cevaplar: ["Merhaba! Hoş geldin, bugün sana nasıl yardımcı olabilirim?", "Selam! Seni görmek çok güzel, ne konuşmak istersin?", "Merhaba! Ben BeyinZekaTR, her türlü sorun veya çizim isteğin için hazırım."] },
+  { kelimeler: ["nasılsın", "naber", "ne haber", "nasıl gidiyor", "iyi misin"], cevaplar: ["Çok iyiyim, enerjim yerinde! Senin günün nasıl geçiyor?", "Harikayım teşekkür ederim! Senin için çalışmaya hazırım, sende durumlar nasıl?"] },
+  { kelimeler: ["adın ne", "kimsin", "sen nesin", "kim yaptı", "yaratıcın"], cevaplar: ["Ben BeyinZekaTR! Hızlı, hatasız ve her cihazda sorunsuz çalışmak üzere tasarlanmış Türkçe yapay zeka asistanınım."] },
+  { kelimeler: ["teşekkür", "sağ ol", "eyvallah", "adamsın", "harikasın"], cevaplar: ["Rica ederim! Yardımcı olabildiysem ne mutlu bana.", "Her zaman yanındayım, başka bir isteğin olursa yazman yeterli!"] },
+  { kelimeler: ["fıkra", "şaka", "güldür", "espri"], cevaplar: ["Temel yeni aldığı akıllı saate bakıp duruyormuş. Arkadaşı sormuş: 'Ne bakıyorsun?' Temel: 'Pil bitiyor yazıyor ama saat hala çalışıyor, beni kandırıyor!'", "Bilgisayar neden doktora gitmiş? Çünkü virüs kapmış!"] },
+  { kelimeler: ["saat kaç", "tarih", "bugün ne", "günlerden ne"], cevaplar: ["Şu anki tarih ve saat: " + new Date().toLocaleString('tr-TR')] },
+  { kelimeler: ["sıkıldım", "canım sıkkın", "ne yapayım"], cevaplar: ["İstersen bana ilginç bir konu sorabilir, birlikte bilmece çözebilir ya da '/ciz gece sehri' yazarak senin için özel bir manzara çizmemi isteyebilirsin!"] }
+];
 
-function quickAsk(text) {
-  userInput.value = text;
-  handleSend();
-}
-
-function clearChat() {
-  chatHistory = [];
-  chatArea.innerHTML = `<div class="msg bot">Sohbet geçmişi temizlendi! Yeni bir soru sorabilir veya <b>/ciz</b> ile görsel oluşturabilirsin.</div>`;
-}
-
-function appendMessage(htmlContent, sender) {
-  const div = document.createElement('div');
-  const id = 'msg_' + Date.now() + '_' + Math.floor(Math.random() * 1000);
-  div.id = id;
-  div.className = 'msg ' + sender;
-  div.innerHTML = htmlContent;
-  chatArea.appendChild(div);
-  chatArea.scrollTop = chatArea.scrollHeight;
-  return id;
-}
-
-function formatText(text) {
-  return text
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/\*\*(.*?)\*\*/g, "<b>$1</b>")
-    .replace(/\n/g, "<br>");
+function addMessage(text, sender) {
+  const box = document.getElementById("chatBox");
+  const div = document.createElement("div");
+  const msgId = "msg_" + Date.now() + Math.floor(Math.random() * 1000);
+  div.id = msgId;
+  div.className = "msg " + sender;
+  div.innerText = text;
+  box.appendChild(div);
+  box.scrollTop = box.scrollHeight;
+  return msgId;
 }
 
 async function handleSend() {
-  const rawText = userInput.value.trim();
-  if (!rawText) return;
+  const input = document.getElementById("userInput");
+  const text = input.value.trim();
+  if (!text) return;
 
-  appendMessage(formatText(rawText), 'user');
-  userInput.value = '';
-  userInput.disabled = true;
-  sendBtn.disabled = true;
+  addMessage(text, "user");
+  input.value = "";
+  input.focus();
 
-  const lower = rawText.toLowerCase();
-  const isDrawCommand = lower.startsWith('/ciz') || lower.startsWith('çiz ') || lower.startsWith('resim çiz ');
+  const lower = text.toLowerCase();
 
-  if (isDrawCommand) {
-    let prompt = rawText.replace(/^(\/ciz|çiz|resim çiz)\s*/i, '').trim();
-    if (!prompt) {
-      appendMessage("Lütfen ne çizmek istediğini de yaz. Örnek: <b>/ciz karlı dağların arasında ahşap kulübe</b>", 'bot');
-      unlockUI();
-      return;
-    }
-    await generateImageMultiEngine(prompt);
-  } else {
-    await generateChatMultiEngine(rawText);
+  // Çizim komutu kontrolü
+  if (lower.startsWith("/ciz")) {
+    const konu = lower.slice(4).trim();
+    createSceneArt(konu);
+    return;
   }
 
-  unlockUI();
+  // Matematik işlemi kontrolü
+  if (/^[0-9+\-*/().\s]+$/.test(text) && /[+\-*/]/.test(text)) {
+    try {
+      const sonuc = Function('"use strict";return (' + text + ')')();
+      if (!isNaN(sonuc)) {
+        addMessage("Hesaplama sonucu: " + sonuc, "bot");
+        return;
+      }
+    } catch (e) {}
+  }
+
+  // Doğal sohbet eşleşmesi
+  for (let grup of sohbetVeritabani) {
+    if (grup.kelimeler.some(k => lower.includes(k))) {
+      const rastgele = grup.cevaplar[Math.floor(Math.random() * grup.cevaplar.length)];
+      addMessage(rastgele, "bot");
+      return;
+    }
+  }
+
+  // Canlı bilgi araştırması (Wikipedia Türkçe)
+  const id = addMessage("Düşünüyor ve araştırıyor...", "bot");
+  try {
+    const temizSorgu = text.replace(/(nedir|kimdir|ne demek|hakkında bilgi|anlat|nasıldır|nerededir|\?)/gi, "").trim();
+    const aramaUrl = `https://wikipedia.org{encodeURIComponent(temizSorgu || text)}&format=json&origin=*`;
+    const res = await fetch(aramaUrl);
+    const data = await res.json();
+
+    if (data.query && data.query.search && data.query.search.length > 0) {
+      const baslik = data.query.search[0].title;
+      const ozetUrl = `https://wikipedia.org{encodeURIComponent(baslik)}`;
+      const ozetRes = await fetch(ozetUrl);
+      const ozetData = await ozetRes.json();
+
+      if (ozetData.extract) {
+        document.getElementById(id).innerText = ozetData.extract;
+        document.getElementById("chatBox").scrollTop = document.getElementById("chatBox").scrollHeight;
+        return;
+      }
+    }
+  } catch (err) {}
+
+  document.getElementById(id).innerText = `"${text}" hakkında sana en doğru bilgiyi verebilmem için konuyu biraz daha açık yazabilir (örneğin: "Ordu ili", "Güneş sistemi", "Yapay zeka") veya "/ciz uzay", "/ciz dag", "/ciz sehir" yazarak görsel çizdirebilirsin.`;
+  document.getElementById("chatBox").scrollTop = document.getElementById("chatBox").scrollHeight;
 }
 
-function unlockUI() {
-  userInput.disabled = false;
-  sendBtn.disabled = false;
-  userInput.focus();
-  chatArea.scrollTop = chatArea.scrollHeight;
-}
+function createSceneArt(konu) {
+  const box = document.getElementById("chatBox");
+  const div = document.createElement("div");
+  div.className = "msg bot";
+  const baslik = konu ? `"${konu}"` : '"Özel Manzara"';
+  div.innerHTML = `<div><b>${baslik}</b> için geniş açılı çizim oluşturuldu:</div>`;
 
-// ==========================================
-// 1. ÇOK KATMANLI SOHBET MOTORU (HATA VERMEZ)
-// ==========================================
-async function generateChatMultiEngine(userMessage) {
-  const msgId = appendMessage("<i>Düşünüyor ve yanıt hazırlanıyor...</i>", 'bot');
-  chatHistory.push({ role: "user", content: userMessage });
-  if (chatHistory.length > 8) chatHistory = chatHistory.slice(-8);
+  const canvas = document.createElement("canvas");
+  canvas.width = 640;
+  canvas.height = 360;
+  canvas.className = "art-canvas";
+  const ctx = canvas.getContext("2d");
 
-  // Matematik ifadesi varsa anında kesin hesapla
-Kodu dikkatli kullanın.
-if (/^[0-9+-/().\s]+$/.test(userMessage) && /[+-/]/.test(userMessage)) {
-try {
-const calc = Function('"use strict";return (' + userMessage + ')')();
-if (!isNaN(calc)) {
-const ans = İşlemin sonucu: **${calc}**;
-document.getElementById(msgId).innerHTML = formatText(ans);
-chatHistory.push({ role: "assistant", content: ans });
-return;
-}
-} catch (e) {}
-}
-// KATMAN 1: Hugging Face Qwen2.5 Space API (Güvenli İnternet'te %100 açık)
-try {
-const hfReply = await askHuggingFaceSpace(userMessage);
-if (hfReply && hfReply.length > 1) {
-document.getElementById(msgId).innerHTML = formatText(hfReply);
-chatHistory.push({ role: "assistant", content: hfReply });
-return;
-}
-} catch (e1) {}
-// KATMAN 2: Pollinations OpenAI POST Motoru
-try {
-const res2 = await fetch("pollinations.ai", {
-method: "POST",
-headers: { "Content-Type": "application/json" },
-body: JSON.stringify({
-messages: [
-{ role: "system", content: "Sen BeyinZekaTR adında, her zaman akıcı, kibar ve zeki Türkçe konuşan gelişmiş bir yapay zeka asistanısın." },
-...chatHistory
-],
-model: "openai"
-})
-});
-if (res2.ok) {
-const txt2 = await res2.text();
-if (txt2 && txt2.trim().length > 1 && !txt2.includes("<!DOCTYPE")) {
-document.getElementById(msgId).innerHTML = formatText(txt2.trim());
-chatHistory.push({ role: "assistant", content: txt2.trim() });
-return;
-}
-}
-} catch (e2) {}
-// KATMAN 3: Pollinations GET Yedek Motoru
-try {
-const promptEncoded = encodeURIComponent("Sen BeyinZekaTR adında Türkçe konuşan zeki bir yapay zekasın. Kısa ve net Türkçe cevap ver: " + userMessage);
-const res3 = await fetch("pollinations.ai" + promptEncoded);
-if (res3.ok) {
-const txt3 = await res3.text();
-if (txt3 && txt3.trim().length > 1 && !txt3.includes("<!DOCTYPE")) {
-document.getElementById(msgId).innerHTML = formatText(txt3.trim());
-chatHistory.push({ role: "assistant", content: txt3.trim() });
-return;
-}
-}
-} catch (e3) {}
-// KATMAN 4: Canlı Türkçe Wikipedia & Akıllı Yerel Bilgi Motoru (Asla boş dönmez)
-try {
-const cleanQ = userMessage.replace(/(nedir|kimdir|ne demek|hakkında bilgi|anlat|nasıldır|ne zaman|?)/gi, '').trim();
-const sRes = await fetch(https://wikipedia.org{encodeURIComponent(cleanQ || userMessage)}&format=json&origin=*);
-const sData = await sRes.json();
-if (sData.query && sData.query.search && sData.query.search.length > 0) {
-const title = sData.query.search[0].title;
-const sumRes = await fetch(https://wikipedia.org{encodeURIComponent(title)});
-const sumData = await sumRes.json();
-if (sumData.extract) {
-document.getElementById(msgId).innerHTML = formatText(sumData.extract);
-chatHistory.push({ role: "assistant", content: sumData.extract });
-return;
-}
-}
-} catch (e4) {}
-// KATMAN 5: Doğal Sohbet Yedeği
-const fallback = buildSmartFallback(userMessage);
-document.getElementById(msgId).innerHTML = formatText(fallback);
-chatHistory.push({ role: "assistant", content: fallback });
-}
-async function askHuggingFaceSpace(prompt) {
-const spaceUrl = "hf.space";
-const postRes = await fetch(spaceUrl, {
-method: "POST",
-headers: { "Content-Type": "application/json" },
-body: JSON.stringify({
-data: [prompt, [], "Sen BeyinZekaTR adında akıcı Türkçe konuşan çok zeki bir yapay zekasın."]
-})
-});
-if (!postRes.ok) throw new Error("HF POST fail");
-const postData = await postRes.json();
-const eventId = postData.event_id;
-if (!eventId) throw new Error("No event ID");
-const getRes = await fetch(${spaceUrl}/${eventId});
-const streamText = await getRes.text();
-const lines = streamText.split("\n");
-let lastReply = "";
-for (let line of lines) {
-if (line.startsWith("data: ")) {
-try {
-const parsed = JSON.parse(line.slice(6));
-if (Array.isArray(parsed) && parsed[1] && Array.isArray(parsed[1])) {
-const lastTurn = parsed[1][parsed[1].length - 1];
-if (lastTurn && lastTurn[1]) lastReply = lastTurn[1];
-}
-} catch (err) {}
-}
-}
-return lastReply;
-}
-function buildSmartFallback(msg) {
-const m = msg.toLowerCase();
-if (m.includes("merhaba") || m.includes("selam") || m.includes("nbr") || m.includes("naber")) {
-return "Merhaba! Ben BeyinZekaTR. Şu an seninle konuşmaya ve hayalindeki sahneleri çizmeye hazırım. Bugün ne yapalım?";
-}
-if (m.includes("nasılsın")) {
-return "Çok iyiyim, teşekkür ederim! Enerjim yerinde, senin sorularını yanıtlamak ve harika görseller çizmek için buradayım. Sen nasılsın?";
-}
-if (m.includes("kimsin") || m.includes("adın ne")) {
-return "Ben BeyinZekaTR; hem metin tabanlı sorularını yanıtlayan hem de /ciz komutuyla yüksek çözünürlüklü görseller üreten yapay zeka asistanınım.";
-}
-return **"${msg}"** mesajını aldım! Şu an dış yapay zeka sunucularında anlık yoğunluk olduğu için özet moddayım; ancak bana **tarih, bilim, şehirler veya genel kültür** soruları sorabilir ya da **/ciz** yazarak istediğin sahneyi çizdirebilirsin.;
-}
-// ==========================================
-// 2. ÇOK KATMANLI HD GÖRSEL MOTORU (HATA VERMEZ)
-// ==========================================
-async function generateImageMultiEngine(turkishPrompt) {
-const msgId = appendMessage(<i>"${turkishPrompt}" için yüksek kaliteli geniş sahne hazırlanıyor...</i>, 'bot');
-// Türkçe tarifi otomatik İngilizce fotoğraf terimlerine çevir
-let englishPrompt = await translatePromptToEnglish(turkishPrompt);
-const cinematicPrompt = ${englishPrompt}, masterpiece, photorealistic, 8k resolution, cinematic lighting, ultra detailed, wide angle DSLR shot, vibrant colors;
-// MOTOR 1: Hugging Face FLUX.1-schnell Resmi Gradio API (Güvenli İnternet'te %100 açık)
-try {
-const fluxUrl = await drawWithHuggingFaceFlux(cinematicPrompt);
-if (fluxUrl) {
-renderGeneratedImage(msgId, turkishPrompt, fluxUrl);
-return;
-}
-} catch (e1) {}
-// MOTOR 2: AI Horde Dağıtık GPU Ağı (768x512 HD)
-try {
-const hordeUrl = await drawWithAIHorde(cinematicPrompt, msgId, turkishPrompt);
-if (hordeUrl) {
-renderGeneratedImage(msgId, turkishPrompt, hordeUrl);
-return;
-}
-} catch (e2) {}
-// MOTOR 3: Pollinations Flux HD (1024x576)
-try {
-const seed = Math.floor(Math.random() * 999999);
-const pollUrl = https://pollinations.ai{encodeURIComponent(cinematicPrompt)}?width=1024&height=576&model=flux&seed=${seed}&nologo=true;
-const loaded = await testImageLoad(pollUrl);
-if (loaded) {
-renderGeneratedImage(msgId, turkishPrompt, pollUrl);
-return;
-}
-} catch (e3) {}
-// MOTOR 4: Yerleşik Yüksek Çözünürlüklü Sanatsal Tuval Yedeği (Asla hata vermez)
-const canvasDataUrl = drawProceduralHDScene(turkishPrompt);
-renderGeneratedImage(msgId, turkishPrompt + " (Özel Sanatsal Çizim)", canvasDataUrl);
-}
-async function translatePromptToEnglish(text) {
-try {
-const res = await fetch(https://googleapis.com{encodeURIComponent(text)});
-const data = await res.json();
-if (data && data[0] && data[0][0] && data[0][0][0]) {
-return data[0].map(item => item[0]).join(" ");
-}
-} catch (e) {}
-return text;
-}
-async function drawWithHuggingFaceFlux(prompt) {
-const apiUrl = "hf.space";
-const postRes = await fetch(apiUrl, {
-method: "POST",
-headers: { "Content-Type": "application/json" },
-body: JSON.stringify({
-data: [prompt, 0, true, 1024, 576, 4]
-})
-});
-if (!postRes.ok) throw new Error("Flux POST fail");
-const postData = await postRes.json();
-if (!postData.event_id) throw new Error("No Flux event_id");
-const getRes = await fetch(${apiUrl}/${postData.event_id});
-const text = await getRes.text();
-const lines = text.split("\n");
-for (let line of lines) {
-if (line.startsWith("data: ")) {
-try {
-const arr = JSON.parse(line.slice(6));
-if (Array.isArray(arr) && arr[0] && arr[0].url) {
-return arr[0].url;
-}
-} catch (err) {}
-}
-}
-return null;
-}
-function drawWithAIHorde(prompt, msgId, originalTitle) {
-return new Promise(async (resolve, reject) => {
-try {
-const res = await fetch("aihorde.net", {
-method: "POST",
-headers: { "Content-Type": "application/json", "apikey": "0000000000" },
-body: JSON.stringify({
-prompt: prompt,
-params: { width: 768, height: 512, steps: 22, sampler_name: "k_euler_a" }
-})
-});
-const data = await res.json();
-if (!data.id) return reject("No ID");
-let checks = 0;
-const timer = setInterval(async () => {
-checks++;
-if (checks > 20) {
-clearInterval(timer);
-return reject("Timeout");
-}
-try {
-const sRes = await fetch("aihorde.net" + data.id);
-const st = await sRes.json();
-if (st.wait_time) {
-document.getElementById(msgId).innerHTML = <i>"${originalTitle}" çiziliyor (Tahmini süre: ~${st.wait_time} sn)...</i>;
-}
-if (st.done && st.generations && st.generations.length > 0) {
-clearInterval(timer);
-resolve(st.generations[0].img);
-}
-} catch (err) {}
-}, 3000);
-} catch (e) {
-reject(e);
-}
-});
-}
-function testImageLoad(url) {
-return new Promise((resolve) => {
-const img = new Image();
-img.crossOrigin = "anonymous";
-img.onload = () => resolve(true);
-img.onerror = () => resolve(false);
-img.src = url;
-setTimeout(() => resolve(false), 12000);
-});
-}
-function renderGeneratedImage(msgId, title, imgUrl) {
-const el = document.getElementById(msgId);
-el.innerHTML = <div><b>"${title}"</b> için oluşturulan görsel:</div> <img src="${imgUrl}" class="gen-img" alt="${title}" /> <div class="img-actions"> <a href="${imgUrl}" target="_blank" download="BeyinZekaTR_Gorsel.png" class="action-btn">⬇️ Tam Boyut Aç / İndir</a> </div>;
-chatArea.scrollTop = chatArea.scrollHeight;
-}
-function drawProceduralHDScene(prompt) {
-const canvas = document.createElement('canvas');
-canvas.width = 1024;
-canvas.height = 576;
-const ctx = canvas.getContext('2d');
-const low = prompt.toLowerCase();
-const skyGrad = ctx.createLinearGradient(0, 0, 0, 380);
-if (low.includes('gece') || low.includes('uzay') || low.includes('ay')) {
-skyGrad.addColorStop(0, '#020617');
-skyGrad.addColorStop(1, '#1e1b4b');
-} else {
-skyGrad.addColorStop(0, '#0f172a');
-skyGrad.addColorStop(0.5, '#be185d');
-skyGrad.addColorStop(1, '#f59e0b');
-}
-ctx.fillStyle = skyGrad;
-ctx.fillRect(0, 0, 1024, 576);
-for (let i = 0; i < 120; i++) {
-ctx.fillStyle = 'rgba(255,255,255,' + (Math.random() * 0.8) + ')';
-ctx.beginPath();
-ctx.arc(Math.random() * 1024, Math.random() * 320, Math.random() * 2.2, 0, Math.PI * 2);
-ctx.fill();
-}
-const sunGrad = ctx.createRadialGradient(512, 330, 15, 512, 330, 120);
-sunGrad.addColorStop(0, '#fef08a');
-sunGrad.addColorStop(0.5, 'rgba(251, 146, 60, 0.6)');
-sunGrad.addColorStop(1, 'rgba(251, 146, 60, 0)');
-ctx.fillStyle = sunGrad;
-ctx.beginPath();
-ctx.arc(512, 330, 120, 0, Math.PI * 2);
-ctx.fill();
-ctx.fillStyle = '#090d16';
-ctx.beginPath();
-ctx.moveTo(0, 380);
-for (let x = 0; x <= 1024; x += 64) {
-ctx.lineTo(x, 300 + Math.sin(x * 0.01) * 55 + Math.cos(x * 0.025) * 30);
-}
-ctx.lineTo(1024, 576);
-ctx.lineTo(0, 576);
-ctx.closePath();
-ctx.fill();
-const seaGrad = ctx.createLinearGradient(0, 380, 0, 576);
-seaGrad.addColorStop(0, '#1e293b');
-seaGrad.addColorStop(1, '#020617');
-ctx.fillStyle = seaGrad;
-ctx.fillRect(0, 380, 1024, 196);
-return canvas.toDataURL('image/png');
-}
+  if (konu.includes("uzay") || konu.includes("gezegen") || konu.includes("yıldız")) {
+    const bg = ctx.createLinearGradient(0, 0, 640, 360);
+    bg.addColorStop(0, "#020617");
+    bg.addColorStop(1, "#1e1b4b");
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, 640, 360);
+    for (let i = 0; i < 160; i++) {
+      ctx.fillStyle = `rgba(255,255,255,${0.3 + Math.random() * 0.7})`;
+      ctx.beginPath();
+      ctx.arc(Math.random() * 640, Math.random() * 360, Math.random() * 2, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    const planet = ctx.createRadialGradient(420, 160, 15, 420, 160, 95);
+    planet.addColorStop(0, "#38bdf8");
+    planet.addColorStop(0.6, "#1d4ed8");
+    planet.addColorStop(1, "#0f172a");
+    ctx.fillStyle = planet;
+    ctx.beginPath();
+    ctx.arc(420, 160, 90, 0, Math.PI * 2);
+    ctx.fill();
+  } else if (konu.includes("sehir") || konu.includes("şehir") || konu.includes("gece")) {
+    const sky = ctx.createLinearGradient(0, 0, 0, 360);
+    sky.addColorStop(0, "#090d16");
