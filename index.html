@@ -26,18 +26,18 @@
 
 <div class="app">
   <div class="header">
-    <h1>BeyinZekaTR (Groq Altyapısı)</h1>
+    <h1>BeyinZekaTR (Groq AI)</h1>
     <button class="key-btn" onclick="resetKey()">Anahtar Değiştir</button>
   </div>
   <div class="key-box" id="keyArea">
-    <input type="password" id="apiKeyInput" placeholder="Yeni Groq API Anahtarını (gsk_...) buraya yapıştır...">
+    <input type="password" id="apiKeyInput" placeholder="Groq API Anahtarını (gsk_...) buraya yapıştır...">
     <button class="save" onclick="saveKey()">Kaydet</button>
   </div>
   <div class="chat" id="chat">
-    <div class="msg bot">Merhaba! Ben Groq destekli <b>BeyinZekaTR</b>. Yukarıdaki kutuya yeni Groq anahtarını kaydedip benimle ışık hızında Türkçe sohbet edebilir veya <b>/ciz uzayda kedi</b> yazarak resim yaptırabilirsin.</div>
+    <div class="msg bot">Merhaba! Ben Groq destekli <b>BeyinZekaTR</b>. Bana Türkçe soru sorabilir veya <b>/ciz a cute cat</b> yazarak resim yaptırabilirsin.</div>
   </div>
   <div class="input-area">
-    <input type="text" id="inp" placeholder="Bir mesaj yaz veya /ciz..." onkeypress="if(event.key==='Enter') send()">
+    <input type="text" id="inp" placeholder="Bir mesaj yaz veya /ciz a cute cat..." onkeypress="if(event.key==='Enter') send()">
     <button class="send" onclick="send()">Gönder</button>
   </div>
 </div>
@@ -47,7 +47,7 @@ window.onload = () => { if (localStorage.getItem("groq_bz_key")) document.getEle
 function resetKey() { localStorage.removeItem("groq_bz_key"); document.getElementById("keyArea").style.display = "flex"; document.getElementById("apiKeyInput").value = ""; }
 function saveKey() {
   const v = document.getElementById("apiKeyInput").value.trim();
-  if (!v.startsWith("gsk_")) { alert("Lütfen gsk_ ile başlayan yeni Groq anahtarını gir!"); return; }
+  if (!v.startsWith("gsk_")) { alert("Lütfen gsk_ ile başlayan geçerli bir Groq anahtarı gir!"); return; }
   localStorage.setItem("groq_bz_key", v);
   document.getElementById("keyArea").style.display = "none";
   alert("Groq anahtarı kaydedildi!");
@@ -55,7 +55,7 @@ function saveKey() {
 
 async function send() {
   const key = localStorage.getItem("groq_bz_key");
-  if (!key) { alert("Önce yukarıdaki kutuya yeni Groq anahtarını yapıştırıp Kaydet'e bas!"); return; }
+  if (!key) { alert("Önce yukarıdaki kutuya Groq anahtarını yapıştırıp Kaydet'e bas!"); return; }
   const inp = document.getElementById('inp');
   const txt = inp.value.trim();
   if (!txt) return;
@@ -64,23 +64,21 @@ async function send() {
 
   if (txt.toLowerCase().startsWith('/ciz')) {
     const p = txt.slice(4).trim();
-    if (!p) { add("Örnek: /ciz uzayda kedi", 'bot'); return; }
-    const id = add("Görsel çiziliyor...", 'bot');
-    const img = new Image();
-    img.src = "https://pollinations.ai" + encodeURIComponent(p) + "?width=512&height=512&nologo=true&seed=" + Math.floor(Math.random()*99999);
-    img.style.maxWidth = "100%"; img.style.borderRadius = "10px";
-    img.onload = () => { const el = document.getElementById(id); el.innerHTML = ""; el.appendChild(img); scroll(); };
-    img.onerror = () => { document.getElementById(id).innerText = "Görsel şu an çizilemedi."; };
+    if (!p) { add("Örnek: /ciz a cute cat", 'bot'); return; }
+    const id = add("Görsel çiziliyor (15-20 sn)...", 'bot');
+    drawHorde(p, id);
   } else {
     const id = add("Groq düşünüyor...", 'bot');
     try {
-      const res = await fetch("https://groq.com", {
+      const targetUrl = "https://groq.com";
+      const proxyUrl = "https://corsproxy.io?" + encodeURIComponent(targetUrl);
+      const res = await fetch(proxyUrl, {
         method: "POST",
         headers: { "Content-Type": "application/json", "Authorization": "Bearer " + key },
         body: JSON.stringify({
           model: "llama-3.3-70b-versatile",
           messages: [
-            { role: "system", content: "Sen BeyinZekaTR adında, Türkçe konuşan çok zeki bir yapay zeka asistanısın." },
+            { role: "system", content: "Sen BeyinZekaTR adında, Türkçe konuşan çok zeki ve yardımsever bir yapay zeka asistanısın." },
             { role: "user", content: txt }
           ]
         })
@@ -89,9 +87,32 @@ async function send() {
       if (data.error) { document.getElementById(id).innerText = "Anahtar Hatası: " + data.error.message; return; }
       document.getElementById(id).innerText = data.choices[0].message.content;
     } catch (e) {
-      document.getElementById(id).innerText = "Ağ Engeli: Şu anki Wi-Fi ağı Groq'u engelliyor. Telefon internetine (Hotspot) bağlanıp tekrar dene.";
+      document.getElementById(id).innerText = "Bağlantı hatası: İnternetini veya anahtarını kontrol et.";
     }
     scroll();
+  }
+}
+
+async function drawHorde(prompt, id) {
+  try {
+    const res = await fetch("https://aihorde.net", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "apikey": "0000000000" },
+      body: JSON.stringify({ prompt: prompt, params: { width: 512, height: 512, steps: 20 } })
+    });
+    const data = await res.json();
+    if (!data.id) throw new Error();
+    const timer = setInterval(async () => {
+      const sRes = await fetch("https://aihorde.net" + data.id);
+      const st = await sRes.json();
+      if (st.done && st.generations && st.generations.length > 0) {
+        clearInterval(timer);
+        document.getElementById(id).innerHTML = `<img src="${st.generations[0].img}" style="max-width:100%; border-radius:10px;" />`;
+        scroll();
+      }
+    }, 3000);
+  } catch (e) {
+    document.getElementById(id).innerText = "Görsel çizilirken hata oluştu, tekrar dene.";
   }
 }
 
