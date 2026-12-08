@@ -2,23 +2,9 @@
 <html lang="tr">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>BeyinZekaTR - Gelişmiş Yapay Zeka Asistanı</title>
 <style>
-  :root {
-    --bg-main: #070b14;
-    --bg-panel: #111827;
-    --bg-chat: #0b1120;
-    --bg-bot: #1e293b;
-    --bg-user: #2563eb;
-    --accent: #38bdf8;
-    --accent-hover: #0284c7;
-    --text-main: #f8fafc;
-    --text-muted: #94a3b8;
-    --border-color: #334155;
-    --success: #4ade80;
-  }
-
   * {
     box-sizing: border-box;
     margin: 0;
@@ -26,36 +12,26 @@
     font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
   }
 
-  html, body {
-    width: 100%;
-    height: 100%;
-    background-color: var(--bg-main);
-    color: var(--text-main);
+  body {
+    background-color: #070b14;
+    color: #f8fafc;
+    min-height: 100vh;
+    padding: 12px;
     display: flex;
     justify-content: center;
-    align-items: center;
-    overflow: hidden;
+    align-items: flex-start;
   }
 
   .app-wrapper {
     width: 100%;
-    max-width: 820px;
-    height: 100dvh;
-    background-color: var(--bg-panel);
-    display: flex;
-    flex-direction: column;
-    box-shadow: 0 25px 60px rgba(0, 0, 0, 0.75);
-    position: relative;
-  }
-
-  @media (min-width: 768px) {
-    .app-wrapper {
-      height: 92vh;
-      max-height: 820px;
-      border-radius: 20px;
-      border: 1px solid var(--border-color);
-      overflow: hidden;
-    }
+    max-width: 780px;
+    background-color: #111827;
+    border-radius: 18px;
+    border: 1px solid #334155;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.7);
+    overflow: hidden;
+    margin-top: 8px;
+    margin-bottom: 40px;
   }
 
   .top-header {
@@ -64,8 +40,6 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-    flex-shrink: 0;
   }
 
   .brand-area {
@@ -92,7 +66,6 @@
     font-size: 18px;
     font-weight: 700;
     color: #ffffff;
-    letter-spacing: 0.4px;
   }
 
   .brand-info p {
@@ -109,14 +82,11 @@
 
   .status-pill {
     background-color: rgba(0, 0, 0, 0.35);
-    color: var(--success);
+    color: #4ade80;
     font-size: 12px;
     font-weight: 600;
     padding: 6px 12px;
     border-radius: 20px;
-    display: flex;
-    align-items: center;
-    gap: 6px;
   }
 
   .clear-btn {
@@ -128,11 +98,6 @@
     font-size: 12px;
     font-weight: 600;
     cursor: pointer;
-    transition: background 0.2s;
-  }
-
-  .clear-btn:hover {
-    background-color: rgba(239, 68, 68, 0.8);
   }
 
   .quick-bar {
@@ -141,65 +106,44 @@
     display: flex;
     gap: 8px;
     overflow-x: auto;
-    border-bottom: 1px solid var(--border-color);
-    flex-shrink: 0;
-    scrollbar-width: none;
-  }
-
-  .quick-bar::-webkit-scrollbar {
-    display: none;
+    border-bottom: 1px solid #334155;
   }
 
   .chip {
     background-color: #1e293b;
     color: #cbd5e1;
     border: 1px solid #334155;
-    padding: 6px 13px;
+    padding: 7px 14px;
     border-radius: 16px;
-    font-size: 12.5px;
+    font-size: 13px;
     white-space: nowrap;
     cursor: pointer;
-    transition: all 0.2s;
-  }
-
-  .chip:hover {
-    background-color: #334155;
-    color: #ffffff;
-    border-color: var(--accent);
   }
 
   .chat-container {
-    flex: 1;
-    padding: 20px;
+    height: 360px;
+    padding: 18px;
     overflow-y: auto;
     display: flex;
     flex-direction: column;
     gap: 14px;
-    background-color: var(--bg-chat);
-    scroll-behavior: smooth;
+    background-color: #0b1120;
   }
 
   .message {
-    max-width: 84%;
-    padding: 14px 18px;
+    max-width: 85%;
+    padding: 13px 17px;
     border-radius: 16px;
     font-size: 15px;
     line-height: 1.55;
     word-wrap: break-word;
-    position: relative;
-    animation: fadeIn 0.2s ease-out;
-  }
-
-  @keyframes fadeIn {
-    from { opacity: 0; transform: translateY(6px); }
-    to { opacity: 1; transform: translateY(0); }
   }
 
   .bot-msg {
-    background-color: var(--bg-bot);
+    background-color: #1e293b;
     color: #f1f5f9;
     align-self: flex-start;
-    border: 1px solid var(--border-color);
+    border: 1px solid #334155;
     border-bottom-left-radius: 4px;
   }
 
@@ -208,7 +152,6 @@
     color: #ffffff;
     align-self: flex-end;
     border-bottom-right-radius: 4px;
-    box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
   }
 
   .msg-time {
@@ -221,62 +164,52 @@
 
   .input-footer {
     width: 100%;
-    padding: 14px 16px;
-    background-color: var(--bg-panel);
-    border-top: 1px solid var(--border-color);
+    padding: 18px 16px;
+    background-color: #1e293b;
+    border-top: 2px solid #334155;
     display: flex;
     justify-content: center;
     align-items: center;
-    flex-shrink: 0;
-    z-index: 50;
   }
 
   .input-form {
     width: 100%;
-    max-width: 740px;
+    max-width: 700px;
     display: flex;
     justify-content: center;
     align-items: center;
     gap: 10px;
-    margin: 0 auto;
   }
 
   .text-field {
     flex: 1;
     min-width: 0;
-    height: 50px;
+    height: 52px;
     padding: 0 16px;
     border-radius: 12px;
-    border: 2px solid #334155;
+    border: 2px solid #475569;
     background-color: #0f172a;
     color: #ffffff;
-    font-size: 15.5px;
+    font-size: 16px;
     outline: none;
-    transition: border-color 0.2s;
   }
 
   .text-field:focus {
-    border-color: var(--accent);
+    border-color: #38bdf8;
   }
 
   .submit-button {
-    height: 50px;
-    padding: 0 24px;
+    height: 52px;
+    padding: 0 26px;
     border-radius: 12px;
     border: none;
     background: linear-gradient(135deg, #38bdf8, #2563eb);
     color: #ffffff;
-    font-size: 15.5px;
+    font-size: 16px;
     font-weight: 700;
     cursor: pointer;
     flex-shrink: 0;
-    touch-action: manipulation;
-    box-shadow: 0 4px 14px rgba(56, 189, 248, 0.35);
-    transition: transform 0.1s, opacity 0.2s;
-  }
-
-  .submit-button:active {
-    transform: scale(0.96);
+    -webkit-tap-highlight-color: transparent;
   }
 
   .scene-canvas {
@@ -287,20 +220,18 @@
     margin-top: 10px;
     display: block;
     border: 1px solid #475569;
-    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4);
   }
 
   .download-link {
     display: inline-block;
     margin-top: 10px;
-    padding: 7px 14px;
+    padding: 8px 14px;
     background-color: #10b981;
     color: #052e16;
     font-weight: 700;
-    font-size: 12.5px;
+    font-size: 13px;
     border-radius: 8px;
     text-decoration: none;
-    cursor: pointer;
   }
 </style>
 </head>
@@ -322,13 +253,13 @@
   </header>
 
   <div class="quick-bar">
-    <div class="chip" onclick="hizliGonder('Merhaba, neler yapabilirsin?')">Neler yapabilirsin?</div>
-    <div class="chip" onclick="hizliGonder('/ciz gün batımında deniz ve dağlar')">/ciz Gün Batımı</div>
-    <div class="chip" onclick="hizliGonder('/ciz uzayda gezegenler ve yıldızlar')">/ciz Uzay</div>
-    <div class="chip" onclick="hizliGonder('/ciz gece ışıklı büyük şehir')">/ciz Gece Şehri</div>
-    <div class="chip" onclick="hizliGonder('Ordu ili hakkında bilgi ver')">Ordu Hakkında</div>
-    <div class="chip" onclick="hizliGonder('Bana ilginç bir bilgi söyle')">İlginç Bilgi</div>
-    <div class="chip" onclick="hizliGonder('Bana komik bir fıkra anlat')">Fıkra Anlat</div>
+    <button type="button" class="chip" onclick="hizliGonder('Merhaba, neler yapabilirsin?')">Neler yapabilirsin?</button>
+    <button type="button" class="chip" onclick="hizliGonder('/ciz gün batımında deniz ve dağlar')">/ciz Gün Batımı</button>
+    <button type="button" class="chip" onclick="hizliGonder('/ciz uzayda gezegenler ve yıldızlar')">/ciz Uzay</button>
+    <button type="button" class="chip" onclick="hizliGonder('/ciz gece ışıklı büyük şehir')">/ciz Gece Şehri</button>
+    <button type="button" class="chip" onclick="hizliGonder('Ordu ili hakkında bilgi ver')">Ordu Hakkında</button>
+    <button type="button" class="chip" onclick="hizliGonder('Bana ilginç bir bilgi söyle')">İlginç Bilgi</button>
+    <button type="button" class="chip" onclick="hizliGonder('Bana komik bir fıkra anlat')">Fıkra Anlat</button>
   </div>
 
   <main class="chat-container" id="chatContainer">
@@ -343,10 +274,10 @@
   </main>
 
   <footer class="input-footer">
-    <form class="input-form" id="chatForm" onsubmit="event.preventDefault(); mesajGonder();">
-      <input type="text" id="userInput" class="text-field" placeholder="Mesajını buraya yaz veya /ciz kullan..." autocomplete="off">
-      <button type="submit" id="sendButton" class="submit-button">Gönder</button>
-    </form>
+    <div class="input-form">
+      <input type="text" id="userInput" class="text-field" placeholder="Mesajını buraya yaz veya /ciz kullan..." autocomplete="off" onkeydown="if(event.key==='Enter'){event.preventDefault(); mesajGonder();}">
+      <button type="button" id="sendButton" class="submit-button" onclick="mesajGonder()">Gönder</button>
+    </div>
   </footer>
 </div>
 
@@ -380,3 +311,35 @@ const sohbetHafizasi = [
     ]
   },
   {
+    anahtarlar: ["teşekkür", "sağ ol", "eyvallah", "adamsın", "harikasın", "süpersin"],
+    cevaplar: [
+      "Rica ederim! Her zaman yanındayım, başka bir isteğin olursa yazman yeterli.",
+      "Ne demek, yardımcı olabildiysem ne mutlu bana!"
+    ]
+  },
+  {
+    anahtarlar: ["fıkra", "şaka", "güldür", "espri"],
+    cevaplar: [
+      "Temel yeni aldığı akıllı saate bakıp duruyormuş. Arkadaşı sormuş: 'Ne bakıyorsun öyle?' Temel: 'Pil bitiyor yazıyor ama saat hala çalışıyor, beni kandırıyor!'",
+      "Öğretmen sormuş: 'Dünya neden döner?' Öğrenci cevap vermiş: 'Dönerci dükkanları kapanmasın diye öğretmenim!'",
+      "İki bilgisayar konuşuyormuş, biri diğerine demiş ki: 'Bugün çok yavaşsın, uykunu mu alamadın?' Diğeri cevap vermiş: 'Hayır, RAM'im dolmuş!'"
+    ]
+  },
+  {
+    anahtarlar: ["ilginç bilgi", "bilgi söyle", "biliyor musun"],
+    cevaplar: [
+      "Biliyor musun? Ahtapotların üç tane kalbi, dokuz tane beyni ve mavi renkli kanları vardır!",
+      "Satürn ve Jüpiter gezegenlerinde atmosferdeki karbon yoğunluğu nedeniyle elmas yağmurları yağmaktadır.",
+      "İnsan beyni uyanıkken küçük bir ampulü yakabilecek kadar (yaklaşık 20 watt) elektrik enerjisi üretir."
+    ]
+  },
+  {
+    anahtarlar: ["bilmece", "soru sor"],
+    cevaplar: [
+      "İşte sana bir bilmece: Çarşıdan aldım bir tane, eve geldim bin tane. Nedir bu? (Cevap: Nar)",
+      "Bilmece zamanı: Kuyruğu var at değil, kanadı var kuş değil. Nedir bu? (Cevap: Balık)"
+    ]
+  },
+  {
+    anahtarlar: ["saat kaç", "tarih", "bugün günlerden ne", "zaman"],
+    cevaplar: [
