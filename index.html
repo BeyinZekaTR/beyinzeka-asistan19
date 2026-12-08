@@ -3,44 +3,59 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>BeyinZekaTR</title>
+<title>BeyinZekaTR - Groq AI</title>
 <style>
-  * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', sans-serif; }
   body { background: #0b1120; color: #f8fafc; display: flex; justify-content: center; align-items: center; min-height: 100vh; padding: 10px; }
-  .app { width: 100%; max-width: 650px; background: #1e293b; border-radius: 16px; border: 1px solid #334155; box-shadow: 0 10px 25px rgba(0,0,0,0.5); overflow: hidden; display: flex; flex-direction: column; height: 90vh; max-height: 620px; }
-  .header { background: linear-gradient(90deg, #0284c7, #2563eb); padding: 16px 20px; display: flex; align-items: center; justify-content: space-between; }
+  .app { width: 100%; max-width: 650px; background: #1e293b; border-radius: 16px; border: 1px solid #334155; overflow: hidden; display: flex; flex-direction: column; height: 90vh; max-height: 620px; }
+  .header { background: linear-gradient(90deg, #f97316, #ea580c); padding: 15px 20px; display: flex; align-items: center; justify-content: space-between; }
   .header h1 { font-size: 18px; font-weight: 700; color: #fff; }
-  .header span { font-size: 12px; background: rgba(255,255,255,0.2); padding: 4px 10px; border-radius: 20px; color: #fff; }
+  .key-btn { background: rgba(0,0,0,0.3); color: #fff; border: none; padding: 6px 12px; border-radius: 8px; font-size: 12px; cursor: pointer; }
+  .key-box { padding: 12px; background: #0f172a; border-bottom: 1px solid #334155; display: flex; gap: 8px; }
   .chat { flex: 1; padding: 18px; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; background: #0f172a; }
   .msg { max-width: 82%; padding: 12px 16px; border-radius: 14px; font-size: 14.5px; line-height: 1.5; word-wrap: break-word; }
-  .bot { background: #1e293b; color: #e2e8f0; align-self: flex-start; border-bottom-left-radius: 4px; border: 1px solid #334155; }
-  .user { background: #2563eb; color: #fff; align-self: flex-end; border-bottom-right-radius: 4px; }
+  .bot { background: #1e293b; color: #e2e8f0; align-self: flex-start; border: 1px solid #334155; }
+  .user { background: #ea580c; color: #fff; align-self: flex-end; }
   .input-area { padding: 14px; background: #1e293b; border-top: 1px solid #334155; display: flex; gap: 10px; }
-  input { flex: 1; padding: 12px 16px; border-radius: 10px; border: 1px solid #475569; background: #0f172a; color: #fff; font-size: 14px; outline: none; }
-  input:focus { border-color: #38bdf8; }
-  button { background: #38bdf8; color: #0f172a; border: none; padding: 0 22px; border-radius: 10px; font-weight: 700; font-size: 14px; cursor: pointer; transition: 0.2s; }
-  button:hover { background: #7dd3fc; }
-  img.gen-img { max-width: 100%; border-radius: 10px; margin-top: 5px; display: block; }
+  input { flex: 1; padding: 11px 14px; border-radius: 10px; border: 1px solid #475569; background: #0f172a; color: #fff; font-size: 14px; outline: none; }
+  button.send { background: #f97316; color: #fff; border: none; padding: 0 22px; border-radius: 10px; font-weight: 700; cursor: pointer; }
+  button.save { background: #10b981; color: #0f172a; border: none; padding: 0 16px; border-radius: 8px; font-weight: 700; cursor: pointer; }
 </style>
 </head>
 <body>
 
 <div class="app">
   <div class="header">
-    <h1>BeyinZekaTR</h1>
-    <span>Sohbet & Çizim (/ciz)</span>
+    <h1>BeyinZekaTR (Groq Altyapısı)</h1>
+    <button class="key-btn" onclick="resetKey()">Anahtar Değiştir</button>
+  </div>
+  <div class="key-box" id="keyArea">
+    <input type="password" id="apiKeyInput" placeholder="Yeni Groq API Anahtarını (gsk_...) buraya yapıştır...">
+    <button class="save" onclick="saveKey()">Kaydet</button>
   </div>
   <div class="chat" id="chat">
-    <div class="msg bot">Merhaba! Ben <b>BeyinZekaTR</b>. Bana istediğin her şeyi Türkçe sorabilir veya başına <b>/ciz</b> yazarak (örneğin: <i>/ciz uzayda kaykay yapan kedi</i>) resim çizdirebilirsin.</div>
+    <div class="msg bot">Merhaba! Ben Groq destekli <b>BeyinZekaTR</b>. Yukarıdaki kutuya yeni Groq anahtarını kaydedip benimle ışık hızında Türkçe sohbet edebilir veya <b>/ciz uzayda kedi</b> yazarak resim yaptırabilirsin.</div>
   </div>
   <div class="input-area">
     <input type="text" id="inp" placeholder="Bir mesaj yaz veya /ciz..." onkeypress="if(event.key==='Enter') send()">
-    <button onclick="send()">Gönder</button>
+    <button class="send" onclick="send()">Gönder</button>
   </div>
 </div>
 
 <script>
+window.onload = () => { if (localStorage.getItem("groq_bz_key")) document.getElementById("keyArea").style.display = "none"; };
+function resetKey() { localStorage.removeItem("groq_bz_key"); document.getElementById("keyArea").style.display = "flex"; document.getElementById("apiKeyInput").value = ""; }
+function saveKey() {
+  const v = document.getElementById("apiKeyInput").value.trim();
+  if (!v.startsWith("gsk_")) { alert("Lütfen gsk_ ile başlayan yeni Groq anahtarını gir!"); return; }
+  localStorage.setItem("groq_bz_key", v);
+  document.getElementById("keyArea").style.display = "none";
+  alert("Groq anahtarı kaydedildi!");
+}
+
 async function send() {
+  const key = localStorage.getItem("groq_bz_key");
+  if (!key) { alert("Önce yukarıdaki kutuya yeni Groq anahtarını yapıştırıp Kaydet'e bas!"); return; }
   const inp = document.getElementById('inp');
   const txt = inp.value.trim();
   if (!txt) return;
@@ -49,32 +64,32 @@ async function send() {
 
   if (txt.toLowerCase().startsWith('/ciz')) {
     const p = txt.slice(4).trim();
-    if (!p) { add("Lütfen /ciz yazdıktan sonra ne çizileceğini yaz (Örn: /ciz uzayda kedi)", 'bot'); return; }
-    const id = add("Görsel çiziliyor, lütfen bekle...", 'bot');
-    const url = "https://pollinations.ai" + encodeURIComponent(p) + "?width=512&height=512&nologo=true&seed=" + Math.floor(Math.random()*99999);
+    if (!p) { add("Örnek: /ciz uzayda kedi", 'bot'); return; }
+    const id = add("Görsel çiziliyor...", 'bot');
     const img = new Image();
-    img.src = url;
-    img.className = "gen-img";
+    img.src = "https://pollinations.ai" + encodeURIComponent(p) + "?width=512&height=512&nologo=true&seed=" + Math.floor(Math.random()*99999);
+    img.style.maxWidth = "100%"; img.style.borderRadius = "10px";
     img.onload = () => { const el = document.getElementById(id); el.innerHTML = ""; el.appendChild(img); scroll(); };
-    img.onerror = () => { document.getElementById(id).innerText = "Görsel şu an çizilemedi, tekrar dene."; };
+    img.onerror = () => { document.getElementById(id).innerText = "Görsel şu an çizilemedi."; };
   } else {
-    const id = add("Yazıyor...", 'bot');
+    const id = add("Groq düşünüyor...", 'bot');
     try {
-      const res = await fetch("https://pollinations.ai", {
+      const res = await fetch("https://groq.com", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: { "Content-Type": "application/json", "Authorization": "Bearer " + key },
         body: JSON.stringify({
+          model: "llama-3.3-70b-versatile",
           messages: [
-            { role: "system", content: "Sen BeyinZekaTR adında, sadece akıcı Türkçe konuşan zeki ve kibar bir yapay zeka asistanısın." },
+            { role: "system", content: "Sen BeyinZekaTR adında, Türkçe konuşan çok zeki bir yapay zeka asistanısın." },
             { role: "user", content: txt }
-          ],
-          model: "openai"
+          ]
         })
       });
-      const data = await res.text();
-      document.getElementById(id).innerText = data;
+      const data = await res.json();
+      if (data.error) { document.getElementById(id).innerText = "Anahtar Hatası: " + data.error.message; return; }
+      document.getElementById(id).innerText = data.choices[0].message.content;
     } catch (e) {
-      document.getElementById(id).innerText = "Sunucu şu an yoğun, birkaç saniye sonra tekrar dene.";
+      document.getElementById(id).innerText = "Ağ Engeli: Şu anki Wi-Fi ağı Groq'u engelliyor. Telefon internetine (Hotspot) bağlanıp tekrar dene.";
     }
     scroll();
   }
@@ -84,12 +99,8 @@ function add(t, who) {
   const c = document.getElementById('chat');
   const d = document.createElement('div');
   const id = 'm' + Date.now();
-  d.id = id;
-  d.className = 'msg ' + who;
-  d.innerText = t;
-  c.appendChild(d);
-  scroll();
-  return id;
+  d.id = id; d.className = 'msg ' + who; d.innerText = t;
+  c.appendChild(d); scroll(); return id;
 }
 function scroll() { const c = document.getElementById('chat'); c.scrollTop = c.scrollHeight; }
 </script>
