@@ -17,13 +17,13 @@
     </div>
 
     <div id="keyArea" style="padding: 12px; background: #0f172a; border-bottom: 1px solid #334155; display: flex; gap: 8px;">
-        <input type="password" id="apiKeyInput" placeholder="Yeni Groq Anahtarını (gsk_...) buraya yapıştır..." style="flex: 1; padding: 8px; border-radius: 6px; border: 1px solid #475569; background: #1e293b; color: white; font-size: 13px;">
+        <input type="password" id="apiKeyInput" placeholder="Groq API Anahtarını (gsk_...) buraya yapıştır..." style="flex: 1; padding: 8px; border-radius: 6px; border: 1px solid #475569; background: #1e293b; color: white; font-size: 13px;">
         <button onclick="saveKey()" style="background: #10b981; color: #0f172a; border: none; padding: 8px 14px; border-radius: 6px; font-weight: bold; cursor: pointer; font-size: 13px;">Kaydet</button>
     </div>
 
     <div id="chatBox" style="height: 360px; overflow-y: auto; padding: 15px; display: flex; flex-direction: column; gap: 10px; background: #0f172a;">
         <div style="background: #1e293b; padding: 10px 14px; border-radius: 10px; max-width: 80%; align-self: flex-start; font-size: 14px;">
-            Merhaba! Ben BeyinZekaTR. Yukarıdaki kutuya yeni Groq anahtarını kaydedip benimle Türkçe sohbet edebilir veya <b>/ciz a cute cat</b> yazarak resim çizdirebilirsin.
+            Merhaba! Ben BeyinZekaTR. Yukarıdaki kutuya Groq anahtarını kaydedip benimle Türkçe sohbet edebilir veya <b>/ciz a cute cat</b> yazarak resim çizdirebilirsin.
         </div>
     </div>
 
@@ -50,18 +50,18 @@ function resetKey() {
 function saveKey() {
     const val = document.getElementById("apiKeyInput").value.trim();
     if (!val.startsWith("gsk_")) {
-        alert("Lütfen gsk_ ile başlayan yeni Groq anahtarını gir!");
+        alert("Lütfen gsk_ ile başlayan geçerli bir Groq anahtarı gir!");
         return;
     }
     localStorage.setItem("beyinzeka_key", val);
     document.getElementById("keyArea").style.display = "none";
-    alert("Yeni anahtar kaydedildi! Şimdi mesaj gönderebilirsin.");
+    alert("Anahtar kaydedildi! Şimdi mesaj gönderebilirsin.");
 }
 
 async function runAI() {
     const key = localStorage.getItem("beyinzeka_key");
     if (!key) {
-        alert("Önce yukarıdaki kutuya yeni Groq anahtarını yapıştırıp Kaydet'e bas!");
+        alert("Önce yukarıdaki kutuya Groq anahtarını yapıştırıp Kaydet'e bas!");
         return;
     }
 
@@ -83,11 +83,12 @@ async function runAI() {
     } else {
         const id = addMsg("Yazıyor...", 'bot');
         try {
-            const res = await fetch("https://groq.com", {
+            const url = "https://" + "https://groq.com";
+            const res = await fetch(url, {
                 method: "POST",
                 headers: {
                     "Content-Type": "application/json",
-                    "Authorization": `Bearer ${key}`
+                    "Authorization": "Bearer " + key
                 },
                 body: JSON.stringify({
                     model: "llama-3.3-70b-versatile",
@@ -99,12 +100,12 @@ async function runAI() {
             });
             const data = await res.json();
             if (data.error) {
-                document.getElementById(id).innerText = "Anahtar Hatası: " + data.error.message + " (Sağ üstten Anahtar Değiştir'e basıp yeni anahtar girin)";
+                document.getElementById(id).innerText = "Anahtar Hatası: " + data.error.message;
                 return;
             }
             document.getElementById(id).innerText = data.choices[0].message.content;
         } catch (e) {
-            document.getElementById(id).innerText = "Bağlantı hatası: İnternetini veya API anahtarını kontrol et.";
+            document.getElementById(id).innerText = "Hata detayı: " + e.message;
         }
     }
 }
@@ -123,7 +124,7 @@ async function drawWithHorde(prompt, id) {
         if (!data.id) throw new Error();
 
         const timer = setInterval(async () => {
-            const statusRes = await fetch(`https://aihorde.net{data.id}`);
+            const statusRes = await fetch("https://aihorde.net" + data.id);
             const status = await statusRes.json();
             if (status.done && status.generations && status.generations.length > 0) {
                 clearInterval(timer);
