@@ -30,7 +30,7 @@
     <button class="key-btn" onclick="resetKey()">Anahtar Değiştir</button>
   </div>
   <div class="key-box" id="keyArea">
-    <input type="password" id="apiKeyInput" placeholder="Groq API Anahtarını (gsk_...) buraya yapıştır...">
+    <input type="password" id="apiKeyInput" placeholder="Yeni Groq API Anahtarını (gsk_...) buraya yapıştır...">
     <button class="save" onclick="saveKey()">Kaydet</button>
   </div>
   <div class="chat" id="chat">
@@ -47,7 +47,7 @@ window.onload = () => { if (localStorage.getItem("groq_bz_key")) document.getEle
 function resetKey() { localStorage.removeItem("groq_bz_key"); document.getElementById("keyArea").style.display = "flex"; document.getElementById("apiKeyInput").value = ""; }
 function saveKey() {
   const v = document.getElementById("apiKeyInput").value.trim();
-  if (!v.startsWith("gsk_")) { alert("Lütfen gsk_ ile başlayan geçerli bir Groq anahtarı gir!"); return; }
+  if (!v.startsWith("gsk_")) { alert("Lütfen gsk_ ile başlayan yeni Groq anahtarını gir!"); return; }
   localStorage.setItem("groq_bz_key", v);
   document.getElementById("keyArea").style.display = "none";
   alert("Groq anahtarı kaydedildi!");
@@ -55,7 +55,7 @@ function saveKey() {
 
 async function send() {
   const key = localStorage.getItem("groq_bz_key");
-  if (!key) { alert("Önce yukarıdaki kutuya Groq anahtarını yapıştırıp Kaydet'e bas!"); return; }
+  if (!key) { alert("Önce yukarıdaki kutuya yeni Groq anahtarını yapıştırıp Kaydet'e bas!"); return; }
   const inp = document.getElementById('inp');
   const txt = inp.value.trim();
   if (!txt) return;
@@ -70,9 +70,7 @@ async function send() {
   } else {
     const id = add("Groq düşünüyor...", 'bot');
     try {
-      const targetUrl = "https://groq.com";
-      const proxyUrl = "https://corsproxy.io?" + encodeURIComponent(targetUrl);
-      const res = await fetch(proxyUrl, {
+      const res = await fetch("https://groq.com", {
         method: "POST",
         headers: { "Content-Type": "application/json", "Authorization": "Bearer " + key },
         body: JSON.stringify({
@@ -87,7 +85,7 @@ async function send() {
       if (data.error) { document.getElementById(id).innerText = "Anahtar Hatası: " + data.error.message; return; }
       document.getElementById(id).innerText = data.choices[0].message.content;
     } catch (e) {
-      document.getElementById(id).innerText = "Bağlantı hatası: İnternetini veya anahtarını kontrol et.";
+      document.getElementById(id).innerText = "Bağlantı hatası: Telefon internetine bağlı olduğundan emin ol.";
     }
     scroll();
   }
