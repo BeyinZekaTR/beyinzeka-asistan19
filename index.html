@@ -8,18 +8,18 @@
   * { box-sizing: border-box; margin: 0; padding: 0; font-family: Arial, sans-serif; }
   body { background: #0b1120; color: #fff; padding: 12px; display: flex; justify-content: center; }
   .app { width: 100%; max-width: 720px; background: #1e293b; border-radius: 16px; border: 1px solid #334155; overflow: hidden; margin-top: 10px; }
-  .head { background: #2563eb; padding: 15px 20px; display: flex; justify-content: space-between; align-items: center; }
+  .head { background: linear-gradient(90deg, #2563eb, #1d4ed8); padding: 15px 20px; display: flex; justify-content: space-between; align-items: center; }
   .head h1 { font-size: 19px; font-weight: bold; }
   .bar { background: #162032; padding: 10px; display: flex; gap: 8px; overflow-x: auto; }
-  .chip { background: #334155; color: #fff; border: none; padding: 8px 14px; border-radius: 14px; font-size: 13px; white-space: nowrap; }
-  .chat { height: 340px; padding: 16px; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; background: #0f172a; }
-  .msg { max-width: 85%; padding: 12px 16px; border-radius: 14px; font-size: 15px; line-height: 1.5; }
+  .chip { background: #334155; color: #fff; border: none; padding: 8px 14px; border-radius: 14px; font-size: 13px; white-space: nowrap; cursor: pointer; }
+  .chat { height: 360px; padding: 16px; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; background: #0f172a; }
+  .msg { max-width: 86%; padding: 12px 16px; border-radius: 14px; font-size: 15px; line-height: 1.5; word-wrap: break-word; }
   .bot { background: #1e293b; align-self: flex-start; border: 1px solid #334155; }
   .user { background: #2563eb; align-self: flex-end; }
   .foot { padding: 15px; background: #1e293b; border-top: 1px solid #334155; display: flex; gap: 10px; }
   input { flex: 1; height: 50px; padding: 0 15px; border-radius: 12px; border: 2px solid #475569; background: #0f172a; color: #fff; font-size: 16px; }
-  button.go { height: 50px; padding: 0 24px; border-radius: 12px; border: none; background: #38bdf8; color: #0f172a; font-weight: bold; font-size: 16px; }
-  canvas { width: 100%; border-radius: 10px; margin-top: 8px; }
+  button.go { height: 50px; padding: 0 24px; border-radius: 12px; border: none; background: #38bdf8; color: #0f172a; font-weight: bold; font-size: 16px; cursor: pointer; }
+  .real-img { width: 100%; max-height: 300px; object-fit: cover; border-radius: 10px; margin-top: 8px; display: block; border: 1px solid #475569; }
 </style>
 </head>
 <body>
@@ -31,16 +31,16 @@
   </div>
   <div class="bar">
     <button class="chip" id="c1">Neler yapabilirsin?</button>
-    <button class="chip" id="c2">/ciz gün batımı</button>
-    <button class="chip" id="c3">/ciz uzay</button>
-    <button class="chip" id="c4">Ordu hakkında</button>
+    <button class="chip" id="c2">/ciz gün batımı deniz</button>
+    <button class="chip" id="c3">/ciz uzay galaksi</button>
+    <button class="chip" id="c4">/ciz Ordu Boztepe</button>
     <button class="chip" id="c5">Fıkra anlat</button>
   </div>
   <div class="chat" id="chat">
-    <div class="msg bot">Merhaba! Ben <b>BeyinZekaTR</b>. Soru sorabilir, hesap yaptırabilir veya <b>/ciz uzay</b>, <b>/ciz deniz</b> yazarak görsel çizdirebilirsin!</div>
+    <div class="msg bot">Merhaba! Ben <b>BeyinZekaTR</b>. Soru sorabilir, hesap yaptırabilir veya <b>/ciz gün batımı deniz</b>, <b>/ciz uzay</b>, <b>/ciz Ordu</b> yazarak gerçekçi görseller oluşturabilirsin!</div>
   </div>
   <div class="foot">
-    <input type="text" id="inp" placeholder="Buraya yaz...">
+    <input type="text" id="inp" placeholder="Buraya yaz veya /ciz kullan...">
     <button class="go" id="btn">Gönder</button>
   </div>
 </div>
@@ -60,6 +60,27 @@ document.addEventListener("DOMContentLoaded", function() {
     return d;
   }
 
+  async function gercekGorselBul(konu, kutu) {
+    try {
+      var arama = konu || "doğa manzarası";
+      var url = "https://wikimedia.org" + encodeURIComponent(arama + " filetype:bitmap") + "&gsrnamespace=6&gsrlimit=5&prop=imageinfo&iiprop=url&iiurlwidth=800&format=json&origin=*";
+      var res = await fetch(url);
+      var data = await res.json();
+      if (data.query && data.query.pages) {
+        var sayfalar = Object.values(data.query.pages);
+        for (var i = 0; i < sayfalar.length; i++) {
+          if (sayfalar[i].imageinfo && sayfalar[i].imageinfo[0].thumburl) {
+            var imgUrl = sayfalar[i].imageinfo[0].thumburl;
+            kutu.innerHTML = "<b>\"" + arama + "\"</b> için gerçekçi görsel hazırlandı:<img class='real-img' src='" + imgUrl + "'>";
+            chat.scrollTop = chat.scrollHeight;
+            return;
+          }
+        }
+      }
+    } catch (e) {}
+    kutu.innerText = "\"" + konu + "\" için daha net bir kelime (örneğin: /ciz deniz, /ciz uzay, /ciz orman, /ciz kedi) yazarak tekrar deneyebilirsin.";
+  }
+
   async function calistir(zorlaMetin) {
     var metin = zorlaMetin || inp.value.trim();
     if (!metin) return;
@@ -69,26 +90,9 @@ document.addEventListener("DOMContentLoaded", function() {
     var low = metin.toLowerCase();
 
     if (low.startsWith("/ciz")) {
-      var d = document.createElement("div");
-      d.className = "msg bot";
-      d.innerHTML = "<b>Çizim oluşturuldu:</b>";
-      var cv = document.createElement("canvas");
-      cv.width = 600; cv.height = 340;
-      var ctx = cv.getContext("2d");
-      if (low.includes("uzay")) {
-        ctx.fillStyle = "#050816"; ctx.fillRect(0, 0, 600, 340);
-        for (var i = 0; i < 120; i++) { ctx.fillStyle = "#fff"; ctx.fillRect(Math.random()*600, Math.random()*340, 2, 2); }
-        ctx.fillStyle = "#38bdf8"; ctx.beginPath(); ctx.arc(380, 150, 70, 0, Math.PI*2); ctx.fill();
-      } else {
-        var g = ctx.createLinearGradient(0, 0, 0, 220);
-        g.addColorStop(0, "#1e1b4b"); g.addColorStop(0.5, "#db2777"); g.addColorStop(1, "#f59e0b");
-        ctx.fillStyle = g; ctx.fillRect(0, 0, 600, 220);
-        ctx.fillStyle = "#fef08a"; ctx.beginPath(); ctx.arc(300, 200, 50, 0, Math.PI*2); ctx.fill();
-        ctx.fillStyle = "#1e3a8a"; ctx.fillRect(0, 220, 600, 120);
-      }
-      d.appendChild(cv);
-      chat.appendChild(d);
-      chat.scrollTop = chat.scrollHeight;
+      var konu = metin.slice(4).trim();
+      var kutu = ekle("Gerçekçi görsel hazırlanıyor...", "bot");
+      gercekGorselBul(konu, kutu);
       return;
     }
 
@@ -98,8 +102,8 @@ document.addEventListener("DOMContentLoaded", function() {
 
     if (low.includes("merhaba") || low.includes("selam")) { ekle("Merhaba! Hoş geldin, sana nasıl yardımcı olabilirim?", "bot"); return; }
     if (low.includes("nasılsın") || low.includes("naber")) { ekle("Harikayım! Misafirlerine sunum yapmaya hazırım!", "bot"); return; }
-    if (low.includes("neler yapabilirsin")) { ekle("Sana her konuda canlı araştırma yapabilir, matematik hesaplayabilir ve /ciz komutuyla görsel çizebilirim!", "bot"); return; }
-    if (low.includes("fıkra")) { ekle("Temel yeni aldığı akıllı saate bakıyormuş. Arkadaşı sormuş: Ne bakıyorsun? Temel: Pil bitiyor yazıyor ama saat hala çalışıyor!", "bot"); return; }
+    if (low.includes("neler yapabilirsin")) { ekle("Sana her konuda canlı araştırma yapabilir, matematik hesaplayabilir ve /ciz komutuyla gerçekçi görseller hazırlayabilirim!", "bot"); return; }
+    if (low.includes("fıkra")) { ekle("Temel yeni aldığı akıllı saate bakıp duruyormuş. Arkadaşı sormuş: Ne bakıyorsun? Temel: Pil bitiyor yazıyor ama saat hala çalışıyor!", "bot"); return; }
 
     var kutu = ekle("Araştırılıyor...", "bot");
     try {
@@ -118,9 +122,9 @@ document.addEventListener("DOMContentLoaded", function() {
   btn.addEventListener("click", function() { calistir(); });
   inp.addEventListener("keydown", function(e) { if (e.key === "Enter") { e.preventDefault(); calistir(); } });
   document.getElementById("c1").onclick = function() { calistir("Neler yapabilirsin?"); };
-  document.getElementById("c2").onclick = function() { calistir("/ciz gün batımı"); };
-  document.getElementById("c3").onclick = function() { calistir("/ciz uzay"); };
-  document.getElementById("c4").onclick = function() { calistir("Ordu ili"); };
+  document.getElementById("c2").onclick = function() { calistir("/ciz gün batımı deniz"); };
+  document.getElementById("c3").onclick = function() { calistir("/ciz galaksi uzay"); };
+  document.getElementById("c4").onclick = function() { calistir("/ciz Ordu Boztepe"); };
   document.getElementById("c5").onclick = function() { calistir("Fıkra anlat"); };
 });
 </script>
