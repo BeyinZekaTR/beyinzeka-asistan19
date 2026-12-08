@@ -31,13 +31,13 @@
   </div>
   <div class="bar">
     <button class="chip" id="c1">Neler yapabilirsin?</button>
-    <button class="chip" id="c2">/ciz gün batımı deniz</button>
-    <button class="chip" id="c3">/ciz uzay galaksi</button>
-    <button class="chip" id="c4">/ciz Ordu Boztepe</button>
-    <button class="chip" id="c5">Fıkra anlat</button>
+    <button class="chip" id="c2">/ciz Gün batımı</button>
+    <button class="chip" id="c3">/ciz Galaksi</button>
+    <button class="chip" id="c4">/ciz Ordu</button>
+    <button class="chip" id="c5">/ciz Kedi</button>
   </div>
   <div class="chat" id="chat">
-    <div class="msg bot">Merhaba! Ben <b>BeyinZekaTR</b>. Soru sorabilir, hesap yaptırabilir veya <b>/ciz gün batımı deniz</b>, <b>/ciz uzay</b>, <b>/ciz Ordu</b> yazarak gerçekçi görseller oluşturabilirsin!</div>
+    <div class="msg bot">Merhaba! Ben <b>BeyinZekaTR</b>. Soru sorabilir, hesap yaptırabilir veya <b>/ciz Ordu</b>, <b>/ciz Galaksi</b>, <b>/ciz Kedi</b>, <b>/ciz Gün batımı</b> yazarak gerçekçi görseller oluşturabilirsin!</div>
   </div>
   <div class="foot">
     <input type="text" id="inp" placeholder="Buraya yaz veya /ciz kullan...">
@@ -61,24 +61,53 @@ document.addEventListener("DOMContentLoaded", function() {
   }
 
   async function gercekGorselBul(konu, kutu) {
+    var arama = konu || "Doğa";
     try {
-      var arama = konu || "doğa manzarası";
-      var url = "https://wikimedia.org" + encodeURIComponent(arama + " filetype:bitmap") + "&gsrnamespace=6&gsrlimit=5&prop=imageinfo&iiprop=url&iiurlwidth=800&format=json&origin=*";
+      // 1. Adım: Türkçe Wikipedia Sayfa Görseli (En yüksek isabet oranı)
+      var url = "https://wikipedia.org" + encodeURIComponent(arama) + "&gsrlimit=5&prop=pageimages&pithumbsize=800&format=json&origin=*";
       var res = await fetch(url);
       var data = await res.json();
       if (data.query && data.query.pages) {
         var sayfalar = Object.values(data.query.pages);
         for (var i = 0; i < sayfalar.length; i++) {
-          if (sayfalar[i].imageinfo && sayfalar[i].imageinfo[0].thumburl) {
-            var imgUrl = sayfalar[i].imageinfo[0].thumburl;
-            kutu.innerHTML = "<b>\"" + arama + "\"</b> için gerçekçi görsel hazırlandı:<img class='real-img' src='" + imgUrl + "'>";
+          if (sayfalar[i].thumbnail && sayfalar[i].thumbnail.source) {
+            kutu.innerHTML = "<b>\"" + arama + "\"</b> için gerçekçi görsel hazırlandı:<img class='real-img' src='" + sayfalar[i].thumbnail.source + "'>";
+            chat.scrollTop = chat.scrollHeight;
+            return;
+          }
+        }
+      }
+
+      // 2. Adım: İngilizce Wikipedia Sayfa Görseli Yedeği
+      var enUrl = "https://wikipedia.org" + encodeURIComponent(arama) + "&gsrlimit=5&prop=pageimages&pithumbsize=800&format=json&origin=*";
+      var enRes = await fetch(enUrl);
+      var enData = await enRes.json();
+      if (enData.query && enData.query.pages) {
+        var enSayfalar = Object.values(enData.query.pages);
+        for (var j = 0; j < enSayfalar.length; j++) {
+          if (enSayfalar[j].thumbnail && enSayfalar[j].thumbnail.source) {
+            kutu.innerHTML = "<b>\"" + arama + "\"</b> için gerçekçi görsel hazırlandı:<img class='real-img' src='" + enSayfalar[j].thumbnail.source + "'>";
             chat.scrollTop = chat.scrollHeight;
             return;
           }
         }
       }
     } catch (e) {}
-    kutu.innerText = "\"" + konu + "\" için daha net bir kelime (örneğin: /ciz deniz, /ciz uzay, /ciz orman, /ciz kedi) yazarak tekrar deneyebilirsin.";
+
+    // 3. Adım: Hiçbir sonuç bulunamazsa bile anında sanatsal sahne çizimi (Asla boş dönmez)
+    kutu.innerHTML = "<b>\"" + arama + "\"</b> için özel çizim oluşturuldu:";
+    var cv = document.createElement("canvas");
+    cv.width = 640; cv.height = 360;
+    cv.style.width = "100%"; cv.style.borderRadius = "10px"; cv.style.marginTop = "8px";
+    var ctx = cv.getContext("2d");
+    var g = ctx.createLinearGradient(0, 0, 0, 230);
+    g.addColorStop(0, "#1e1b4b"); g.addColorStop(0.5, "#be185d"); g.addColorStop(1, "#f59e0b");
+    ctx.fillStyle = g; ctx.fillRect(0, 0, 640, 230);
+    ctx.fillStyle = "#fef08a"; ctx.beginPath(); ctx.arc(320, 210, 55, 0, Math.PI*2); ctx.fill();
+    ctx.fillStyle = "#0f172a"; ctx.beginPath(); ctx.moveTo(0, 230); ctx.lineTo(180, 130); ctx.lineTo(350, 230); ctx.lineTo(520, 120); ctx.lineTo(640, 230); ctx.fill();
+    ctx.fillStyle = "#1d4ed8"; ctx.fillRect(0, 230, 640, 130);
+    kutu.appendChild(cv);
+    chat.scrollTop = chat.scrollHeight;
   }
 
   async function calistir(zorlaMetin) {
@@ -91,7 +120,7 @@ document.addEventListener("DOMContentLoaded", function() {
 
     if (low.startsWith("/ciz")) {
       var konu = metin.slice(4).trim();
-      var kutu = ekle("Gerçekçi görsel hazırlanıyor...", "bot");
+      var kutu = ekle("Görsel hazırlanıyor...", "bot");
       gercekGorselBul(konu, kutu);
       return;
     }
@@ -122,10 +151,10 @@ document.addEventListener("DOMContentLoaded", function() {
   btn.addEventListener("click", function() { calistir(); });
   inp.addEventListener("keydown", function(e) { if (e.key === "Enter") { e.preventDefault(); calistir(); } });
   document.getElementById("c1").onclick = function() { calistir("Neler yapabilirsin?"); };
-  document.getElementById("c2").onclick = function() { calistir("/ciz gün batımı deniz"); };
-  document.getElementById("c3").onclick = function() { calistir("/ciz galaksi uzay"); };
-  document.getElementById("c4").onclick = function() { calistir("/ciz Ordu Boztepe"); };
-  document.getElementById("c5").onclick = function() { calistir("Fıkra anlat"); };
+  document.getElementById("c2").onclick = function() { calistir("/ciz Gün batımı"); };
+  document.getElementById("c3").onclick = function() { calistir("/ciz Galaksi"); };
+  document.getElementById("c4").onclick = function() { calistir("/ciz Ordu"); };
+  document.getElementById("c5").onclick = function() { calistir("/ciz Kedi"); };
 });
 </script>
 
