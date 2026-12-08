@@ -3,21 +3,21 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>BeyinZekaTR - Hızlı AI & HD Çizer</title>
+<title>BeyinZekaTR</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', sans-serif; }
   body { background: #0b1120; color: #f8fafc; display: flex; justify-content: center; align-items: center; min-height: 100vh; padding: 10px; }
   .app { width: 100%; max-width: 720px; background: #1e293b; border-radius: 16px; border: 1px solid #334155; overflow: hidden; display: flex; flex-direction: column; height: 90vh; max-height: 660px; }
-  .header { background: linear-gradient(90deg, #6366f1, #2563eb); padding: 15px 20px; display: flex; align-items: center; justify-content: space-between; }
+  .header { background: linear-gradient(90deg, #2563eb, #0284c7); padding: 15px 20px; display: flex; align-items: center; justify-content: space-between; }
   .header h1 { font-size: 18px; font-weight: 700; color: #fff; }
-  .status { font-size: 12px; background: rgba(0,0,0,0.35); padding: 5px 12px; border-radius: 12px; color: #a5f3fc; font-weight: 600; }
+  .status { font-size: 12px; background: rgba(0,0,0,0.3); padding: 5px 12px; border-radius: 12px; color: #4ade80; font-weight: 600; }
   .chat { flex: 1; padding: 18px; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; background: #0f172a; }
   .msg { max-width: 88%; padding: 12px 16px; border-radius: 14px; font-size: 14.5px; line-height: 1.5; word-wrap: break-word; }
   .bot { background: #1e293b; color: #e2e8f0; align-self: flex-start; border: 1px solid #334155; }
-  .user { background: #4f46e5; color: #fff; align-self: flex-end; }
+  .user { background: #2563eb; color: #fff; align-self: flex-end; }
   .input-area { padding: 14px; background: #1e293b; border-top: 1px solid #334155; display: flex; gap: 10px; }
   input { flex: 1; padding: 11px 14px; border-radius: 10px; border: 1px solid #475569; background: #0f172a; color: #fff; font-size: 14px; outline: none; }
-  button { background: #6366f1; color: #fff; border: none; padding: 0 22px; border-radius: 10px; font-weight: 700; cursor: pointer; }
+  button { background: #38bdf8; color: #0f172a; border: none; padding: 0 22px; border-radius: 10px; font-weight: 700; cursor: pointer; }
   .gen-img { width: 100%; border-radius: 10px; margin-top: 8px; display: block; border: 1px solid #475569; }
 </style>
 </head>
@@ -26,21 +26,18 @@
 <div class="app">
   <div class="header">
     <h1>BeyinZekaTR</h1>
-    <span class="status" id="status">Motor Hazırlanıyor...</span>
+    <span class="status">Anında Hazır</span>
   </div>
   <div class="chat" id="chat">
-    <div class="msg bot" id="welcome">Merhaba! Ben <b>BeyinZekaTR</b>. Şu an yapay zeka beynim hazırlanıyor; bu sırada bile aşağıdan hemen <b>/ciz</b> komutuyla geniş HD görsel oluşturabilirsin!</div>
+    <div class="msg bot">Merhaba! Ben <b>BeyinZekaTR</b>. Bekleme olmadan anında hazırım! Bana merak ettiğin herhangi bir konuyu sorabilir (örneğin: <i>Ordu nedir</i>, <i>Atatürk kimdir</i>, <i>Yapay zeka nedir</i>), matematik hesabı yaptırabilir veya <b>/ciz sunset beach</b> yazarak geniş açılı görsel çizdirebilirsin.</div>
   </div>
   <div class="input-area">
-    <input type="text" id="inp" placeholder="Mesaj yaz veya /ciz gün batımında Ordu sahili..." onkeypress="if(event.key==='Enter') send()">
-    <button id="btn" onclick="send()">Gönder</button>
+    <input type="text" id="inp" placeholder="Bir konu sor veya /ciz sunset beach..." onkeypress="if(event.key==='Enter') send()">
+    <button onclick="send()">Gönder</button>
   </div>
 </div>
 
 <script>
-let generator = null;
-let isReady = false;
-
 function add(t, who) {
   const c = document.getElementById('chat');
   const d = document.createElement('div');
@@ -60,78 +57,99 @@ async function send() {
 
   if (txt.toLowerCase().startsWith('/ciz')) {
     const rawPrompt = txt.slice(4).trim();
-    if (!rawPrompt) { add("Örnek: /ciz gün batımında Ordu sahili", 'bot'); return; }
-    const id = add("Geniş açılı HD görsel çiziliyor...", 'bot');
-    const finalPrompt = `${rawPrompt}, photorealistic, 8k resolution, cinematic lighting, ultra detailed, DSLR wide shot`;
-    const seed = Math.floor(Math.random() * 999999);
-    const imgUrl = `https://pollinations.ai{encodeURIComponent(finalPrompt)}?width=1024&height=576&model=flux&seed=${seed}&nologo=true`;
-
-    const img = new Image();
-    img.src = imgUrl;
-    img.className = "gen-img";
-    img.onload = () => {
-      const el = document.getElementById(id);
-      el.innerHTML = `<div><b>"${rawPrompt}"</b> için geniş HD görsel:</div>`;
-      el.appendChild(img);
-      scroll();
-    };
-    img.onerror = () => {
-      document.getElementById(id).innerText = "Görsel sunucusu şu an meşgul veya ağ filtresine takıldı, tekrar dene.";
-    };
+    if (!rawPrompt) { add("Örnek: /ciz sunset over the sea, photorealistic", 'bot'); return; }
+    const id = add("Geniş açılı HD görsel çiziliyor (15-20 sn)...", 'bot');
+    drawWithHorde(rawPrompt, id);
     return;
   }
 
-  if (!isReady) {
-    add("Sohbet modeli şu an arka planda yükleniyor (sağ üstten takip edebilirsin). Bu sırada /ciz komutuyla resim yaptırabilirsin!", 'bot');
-    return;
+  // Matematik kontrolü
+  if (/^[0-9+\-*/().\s]+$/.test(txt) && /[+\-*/]/.test(txt)) {
+    try {
+      const res = Function('"use strict";return (' + txt + ')')();
+      add("Sonuç: " + res, 'bot');
+      return;
+    } catch (e) {}
   }
 
-  const id = add("Düşünüyor...", 'bot');
+  const id = add("Araştırılıyor...", 'bot');
+
+  // Canlı Türkçe Wikipedia & Bilgi Motoru (Güvenli İnternet'te %100 açıktır)
   try {
-    const messages = [
-      { role: "system", content: "Sen BeyinZekaTR adında Türkçe konuşan yardımsever bir asistansın. Kısa ve net Türkçe cevap ver." },
-      { role: "user", content: txt }
-    ];
-    const out = await generator(messages, { max_new_tokens: 150, temperature: 0.7 });
-    document.getElementById(id).innerText = out[0].generated_text.at(-1).content;
-  } catch (e) {
-    document.getElementById(id).innerText = "Hata: " + e.message;
+    const cleanQuery = txt.replace(/(nedir|kimdir|ne demek|hakkında bilgi|anlat|nasıldır|\?)/gi, '').trim();
+    const searchUrl = `https://wikipedia.org{encodeURIComponent(cleanQuery || txt)}&format=json&origin=*`;
+    const sRes = await fetch(searchUrl);
+    const sData = await sRes.json();
+
+    if (sData.query && sData.query.search && sData.query.search.length > 0) {
+      const title = sData.query.search[0].title;
+      const sumUrl = `https://wikipedia.org{encodeURIComponent(title)}`;
+      const sumRes = await fetch(sumUrl);
+      const sumData = await sumRes.json();
+      if (sumData.extract) {
+        document.getElementById(id).innerText = sumData.extract;
+        scroll();
+        return;
+      }
+    }
+  } catch (e) {}
+
+  // Günlük sohbet karşılığı
+  const low = txt.toLowerCase();
+  if (low.includes('merhaba') || low.includes('selam')) {
+    document.getElementById(id).innerText = "Merhaba! Sana nasıl yardımcı olabilirim? İstediğin bir konuyu sorabilir veya /ciz ile görsel yaptırabilirsin.";
+  } else if (low.includes('nasılsın') || low.includes('naber')) {
+    document.getElementById(id).innerText = "Harikayım! Senin için araştırmaya ve çizmeye hazırım. Sen nasılsın?";
+  } else {
+    document.getElementById(id).innerText = `"${txt}" hakkında daha detaylı yanıt verebilmem için konuyu anahtar kelimesiyle (örneğin: "Ordu ili", "Kara delik", "Osmanlı Devleti") yazabilir veya /ciz komutuyla görselini çizdirebilirsin.`;
   }
   scroll();
 }
-</script>
 
-<script type="module">
-import { pipeline, env } from 'https://jsdelivr.net';
-
-env.allowLocalModels = false;
-
-async function startModel() {
-  const statusEl = document.getElementById('status');
+async function drawWithHorde(prompt, id) {
+  const enhancedPrompt = `${prompt}, photorealistic, 8k resolution, cinematic lighting, highly detailed, DSLR wide shot`;
   try {
-    statusEl.innerText = "İndiriliyor...";
-    window.generator = await pipeline('text-generation', 'HuggingFaceTB/SmolLM2-135M-Instruct', {
-      dtype: 'q4',
-      progress_callback: (p) => {
-        if (p.status === 'progress' && p.total) {
-          const pct = Math.round((p.loaded / p.total) * 100);
-          statusEl.innerText = `İndiriliyor: %${pct}`;
-        }
-      }
+    const res = await fetch("https://aihorde.net", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "apikey": "0000000000" },
+      body: JSON.stringify({
+        prompt: enhancedPrompt,
+        params: { width: 768, height: 512, steps: 25, sampler_name: "k_euler_a" }
+      })
     });
-    generator = window.generator;
-    isReady = true;
-    statusEl.innerText = "Hazır (AI + HD Çizim)";
-    statusEl.style.color = "#4ade80";
-    document.getElementById('welcome').innerHTML = "Yapay zeka beynim <b>%100 hazır!</b> Artık hem sohbet edebilir hem de <b>/ciz</b> yazarak geniş açılı HD görseller üretebilirsin.";
-  } catch (err) {
-    statusEl.innerText = "Çizim Modu Aktif";
-    statusEl.style.color = "#fbbf24";
-    document.getElementById('welcome').innerHTML = "Sohbet modeli ağ sınırına takıldı, ancak <b>/ciz</b> komutuyla sınırsız geniş HD görsel çizmeye devam edebilirsin!";
+    const data = await res.json();
+    if (!data.id) throw new Error();
+
+    let tries = 0;
+    const timer = setInterval(async () => {
+      tries++;
+      if (tries > 25) {
+        clearInterval(timer);
+        document.getElementById(id).innerText = "Çizim sunucusu şu an çok yoğun, lütfen tekrar dene.";
+        return;
+      }
+      try {
+        const sRes = await fetch("https://aihorde.net" + data.id);
+        const st = await sRes.json();
+        if (st.wait_time) {
+          document.getElementById(id).innerText = `Geniş açılı HD görsel çiziliyor (~${st.wait_time} sn kaldı)...`;
+        }
+        if (st.done && st.generations && st.generations.length > 0) {
+          clearInterval(timer);
+          const el = document.getElementById(id);
+          el.innerHTML = `<div><b>"${prompt}"</b> için geniş HD görsel:</div>`;
+          const img = document.createElement('img');
+          img.src = st.generations[0].img;
+          img.className = "gen-img";
+          el.appendChild(img);
+          scroll();
+        }
+      } catch (err) {}
+    }, 3000);
+  } catch (e) {
+    document.getElementById(id).innerText = "Görsel sunucusuna şu an ulaşılamıyor, tekrar dene.";
   }
 }
-
-startModel();
 </script>
 
 </body>
