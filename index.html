@@ -3,102 +3,334 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>BeyinZekaTR</title>
+<title>BeyinZekaTR - Gelişmiş Yapay Zeka Asistanı</title>
 <style>
-  body { background: #0f172a; color: #fff; font-family: Arial, sans-serif; margin: 0; padding: 15px; }
-  .header { display: flex; justify-content: space-between; align-items: center; background: #1e293b; padding: 12px 16px; border-radius: 12px; margin-bottom: 12px; }
-  .chat { height: 60vh; overflow-y: auto; background: #0b1120; border: 1px solid #334155; border-radius: 12px; padding: 15px; margin-bottom: 12px; }
-  .msg { padding: 10px 14px; border-radius: 12px; margin-bottom: 10px; max-width: 85%; line-height: 1.4; }
-  .bot { background: #1e293b; border: 1px solid #334155; }
-  .user { background: #2563eb; margin-left: auto; }
-  .bar { display: flex; gap: 8px; }
-  input { flex: 1; padding: 14px; font-size: 16px; border-radius: 10px; border: 1px solid #475569; background: #1e293b; color: #fff; }
-  button { padding: 14px 22px; font-size: 16px; font-weight: bold; border-radius: 10px; border: none; background: #38bdf8; color: #000; cursor: pointer; }
-  img { max-width: 100%; border-radius: 10px; margin-top: 8px; display: block; }
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+
+  body {
+    background-color: #090d16;
+    color: #f8fafc;
+    margin: 0;
+    padding: 12px;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    min-height: 100vh;
+  }
+
+  .main-container {
+    width: 100%;
+    max-width: 900px;
+    background-color: #111827;
+    border: 1px solid #334155;
+    border-radius: 18px;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .top-bar {
+    background: linear-gradient(135deg, #1d4ed8 0%, #2563eb 50%, #0284c7 100%);
+    padding: 16px 22px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+  }
+
+  .brand-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .logo-box {
+    width: 42px;
+    height: 42px;
+    background-color: rgba(255, 255, 255, 0.18);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    border-radius: 12px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-weight: 800;
+    font-size: 18px;
+    color: #ffffff;
+  }
+
+  .brand-text h1 {
+    font-size: 19px;
+    font-weight: 700;
+    color: #ffffff;
+    letter-spacing: 0.3px;
+  }
+
+  .brand-text span {
+    font-size: 12px;
+    color: #dbeafe;
+    display: block;
+    margin-top: 2px;
+  }
+
+  .top-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .status-tag {
+    background-color: rgba(0, 0, 0, 0.3);
+    color: #4ade80;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 6px 12px;
+    border-radius: 20px;
+  }
+
+  .new-chat-btn {
+    background-color: rgba(15, 23, 42, 0.7);
+    color: #ffffff;
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    padding: 9px 15px;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .new-chat-btn:hover {
+    background-color: #0f172a;
+  }
+
+  .suggestions-bar {
+    background-color: #162032;
+    padding: 10px 18px;
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    border-bottom: 1px solid #334155;
+  }
+
+  .suggestion-chip {
+    background-color: #1e293b;
+    color: #e2e8f0;
+    border: 1px solid #334155;
+    padding: 7px 14px;
+    border-radius: 16px;
+    font-size: 13px;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+
+  .suggestion-chip:hover {
+    background-color: #334155;
+    border-color: #38bdf8;
+  }
+
+  .chat-window {
+    height: 55vh;
+    min-height: 360px;
+    max-height: 560px;
+    overflow-y: auto;
+    background-color: #0b1120;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .msg {
+    padding: 14px 18px;
+    border-radius: 16px;
+    max-width: 84%;
+    line-height: 1.55;
+    font-size: 15px;
+    word-wrap: break-word;
+  }
+
+  .bot {
+    background-color: #1e293b;
+    color: #f1f5f9;
+    border: 1px solid #334155;
+    align-self: flex-start;
+    border-bottom-left-radius: 4px;
+  }
+
+  .user {
+    background: linear-gradient(135deg, #2563eb, #1d4ed8);
+    color: #ffffff;
+    align-self: flex-end;
+    border-bottom-right-radius: 4px;
+  }
+
+  .msg-time {
+    display: block;
+    font-size: 11px;
+    opacity: 0.6;
+    margin-top: 6px;
+    text-align: right;
+  }
+
+  .msg img {
+    width: 100%;
+    max-height: 340px;
+    object-fit: cover;
+    border-radius: 12px;
+    margin-top: 10px;
+    display: block;
+    border: 1px solid #475569;
+  }
+
+  .input-form {
+    background-color: #1e293b;
+    padding: 16px 20px;
+    border-top: 1px solid #334155;
+    display: flex;
+    gap: 10px;
+    align-items: center;
+  }
+
+  .input-form input {
+    flex: 1;
+    min-width: 0;
+    padding: 15px 18px;
+    font-size: 16px;
+    border-radius: 12px;
+    border: 2px solid #475569;
+    background-color: #0f172a;
+    color: #ffffff;
+    outline: none;
+  }
+
+  .input-form input:focus {
+    border-color: #38bdf8;
+  }
+
+  .input-form button {
+    padding: 15px 26px;
+    font-size: 16px;
+    font-weight: 700;
+    border-radius: 12px;
+    border: none;
+    background: linear-gradient(135deg, #38bdf8, #2563eb);
+    color: #ffffff;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+
+  .input-form button:hover {
+    opacity: 0.92;
+  }
 </style>
 </head>
 <body>
 
-<div class="header">
-  <strong style="font-size:18px; color:#38bdf8;">BeyinZekaTR</strong>
-  <button type="button" style="padding:8px 12px; font-size:13px; background:#334155; color:#fff;" onclick="document.getElementById('chat').innerHTML=''">Yeni Sohbet</button>
-</div>
+<div class="main-container">
+  <div class="top-bar">
+    <div class="brand-left">
+      <div class="logo-box">BZ</div>
+      <div class="brand-text">
+        <h1>BeyinZekaTR</h1>
+        <span>Akıllı Türkçe Sohbet & Görsel Stüdyosu</span>
+      </div>
+    </div>
+    <div class="top-actions">
+      <span class="status-tag">● Çevrimiçi</span>
+      <button type="button" class="new-chat-btn" onclick="yeniSohbetBaslat()">+ Yeni Sohbet</button>
+    </div>
+  </div>
 
-<div class="chat" id="chat">
-  <div class="msg bot">Merhaba! Ben <b>BeyinZekaTR</b>. Şimdi kutuya yazıp <b>Gönder</b> tuşuna basabilirsin.</div>
-</div>
+  <div class="suggestions-bar">
+    <button type="button" class="suggestion-chip" onclick="ornekGonder('Merhaba, nasılsın?')">Merhaba, nasılsın?</button>
+    <button type="button" class="suggestion-chip" onclick="ornekGonder('/ciz Ordu Boztepe')">/ciz Ordu Boztepe</button>
+    <button type="button" class="suggestion-chip" onclick="ornekGonder('/ciz Samanyolu Galaksisi')">/ciz Galaksi</button>
+    <button type="button" class="suggestion-chip" onclick="ornekGonder('/ciz Sevimli Kedi')">/ciz Kedi</button>
+    <button type="button" class="suggestion-chip" onclick="ornekGonder('Ordu ili hakkında bilgi ver')">Ordu Hakkında</button>
+    <button type="button" class="suggestion-chip" onclick="ornekGonder('Bana komik bir fıkra anlat')">Fıkra Anlat</button>
+    <button type="button" class="suggestion-chip" onclick="ornekGonder('Bana ilginç bir bilgi söyle')">İlginç Bilgi</button>
+    <button type="button" class="suggestion-chip" onclick="ornekGonder('1453 * 24')">1453 * 24</button>
+  </div>
 
-<form class="bar" onsubmit="gonder(event)">
-  <input type="text" id="inp" placeholder="Mesaj yaz veya /ciz Ordu...">
-  <button type="submit">Gönder</button>
-</form>
+  <div class="chat-window" id="chat">
+    <div class="msg bot">
+      Merhaba! Ben <b>BeyinZekaTR</b>. Seninle doğal ve akıcı şekilde sohbet edebilir, merak ettiğin her konuyu araştırabilir, matematik hesabı yapabilir veya <b>/ciz Ordu</b>, <b>/ciz Galaksi</b>, <b>/ciz Güneş</b> yazarak gerçekçi görseller oluşturabilirim!
+      <span class="msg-time">Şimdi</span>
+    </div>
+  </div>
+
+  <form class="input-form" onsubmit="gonder(event)">
+    <input type="text" id="inp" placeholder="Mesajını buraya yaz veya /ciz kullan..." autocomplete="off">
+    <button type="submit">Gönder</button>
+  </form>
+</div>
 
 <script>
-async function gonder(e) {
-  e.preventDefault();
-  var inp = document.getElementById("inp");
-  var chat = document.getElementById("chat");
-  var txt = inp.value.trim();
-  if (!txt) return;
-
-  chat.innerHTML += '<div class="msg user">' + txt + '</div>';
-  inp.value = "";
-  chat.scrollTop = chat.scrollHeight;
-
-  var low = txt.toLowerCase();
-
-  if (low.startsWith("/ciz")) {
-    var k = txt.slice(4).trim() || "Doğa";
-    var id = "b" + Date.now();
-    chat.innerHTML += '<div class="msg bot" id="' + id + '">Görsel hazırlanıyor...</div>';
-    chat.scrollTop = chat.scrollHeight;
-    try {
-      var r = await fetch("https://wikipedia.org" + encodeURIComponent(k) + "&gsrlimit=5&prop=pageimages&pithumbsize=800&format=json&origin=*");
-      var d = await r.json();
-      if (d.query && d.query.pages) {
-        var p = Object.values(d.query.pages);
-        for (var i = 0; i < p.length; i++) {
-          if (p[i].thumbnail && p[i].thumbnail.source) {
-            document.getElementById(id).innerHTML = '<b>' + k + '</b>:<img src="' + p[i].thumbnail.source + '">';
-            chat.scrollTop = chat.scrollHeight;
-            return;
-          }
-        }
-      }
-    } catch (err) {}
-    document.getElementById(id).innerText = k + " için görsel bulunamadı, başka kelime dene (ör: /ciz Ordu).";
-    return;
-  }
-
-  if (low.includes("merhaba") || low.includes("selam")) {
-    chat.innerHTML += '<div class="msg bot">Merhaba! Sana nasıl yardımcı olabilirim?</div>';
-    chat.scrollTop = chat.scrollHeight;
-    return;
-  }
-
-  var id2 = "b" + Date.now();
-  chat.innerHTML += '<div class="msg bot" id="' + id2 + '">Araştırılıyor...</div>';
-  chat.scrollTop = chat.scrollHeight;
-
-  try {
-    var q = txt.replace(/(nedir|kimdir|hakkında|anlat|\?)/gi, "").trim();
-    var r1 = await fetch("https://wikipedia.org" + encodeURIComponent(q || txt) + "&format=json&origin=*");
-    var d1 = await r1.json();
-    if (d1.query && d1.query.search.length > 0) {
-      var r2 = await fetch("https://wikipedia.org" + encodeURIComponent(d1.query.search[0].title));
-      var d2 = await r2.json();
-      if (d2.extract) {
-        document.getElementById(id2).innerText = d2.extract;
-        chat.scrollTop = chat.scrollHeight;
-        return;
-      }
-    }
-  } catch (err) {}
-
-  document.getElementById(id2).innerText = "Mesajın alındı: " + txt;
-  chat.scrollTop = chat.scrollHeight;
-}
-</script>
-
-</body>
-</html>
+const sohbetVerileri = [
+  {
+    anahtarlar: ["nasılsın", "naber", "ne haber", "nasıl gidiyor", "iyi misin", "keyifler nasıl"],
+    cevaplar: [
+      "İyiyim, çok teşekkür ederim! Senin günün nasıl geçiyor, nasıl yardımcı olabilirim?",
+      "Harikayım! Tüm sistemlerim hazır, seninle sohbet etmek çok güzel. Sen nasılsın?",
+      "Çok iyiyim sağ ol! Bugün hangi konuyu konuşmak veya ne çizdirmek istersin?"
+    ]
+  },
+  {
+    anahtarlar: ["merhaba", "selam", "slm", "hey", "günaydın", "iyi akşamlar", "iyi geceler", "hoş geldin"],
+    cevaplar: [
+      "Merhaba! Hoş geldin, bugün sana nasıl yardımcı olabilirim?",
+      "Selam! Ben BeyinZekaTR. Bana istediğin her şeyi sorabilir veya /ciz komutuyla görsel isteyebilirsin.",
+      "Merhaba! Seni görmek güzel, ne konuşmak istersin?"
+    ]
+  },
+  {
+    anahtarlar: ["iyiyim", "ben de iyiyim", "süperim", "harikayım", "fena değil"],
+    cevaplar: [
+      "Bunu duyduğuma çok sevindim! Senin için yapabileceğim bir şey var mı?",
+      "Harika! İstersen sana ilginç bir bilgi verebilir, fıkra anlatabilir veya /ciz ile güzel bir görsel hazırlayabilirim."
+    ]
+  },
+  {
+    anahtarlar: ["kimsin", "adın ne", "sen nesin", "kim yaptı", "yaratıcın", "kendini tanıt"],
+    cevaplar: [
+      "Ben BeyinZekaTR! Senin için özel olarak tasarlanmış; Türkçe sohbet edebilen, canlı araştırma yapabilen, hesap çözen ve görsel hazırlayabilen yapay zeka asistanınım."
+    ]
+  },
+  {
+    anahtarlar: ["neler yapabilirsin", "özelliklerin", "ne işe yararsın", "yardım"],
+    cevaplar: [
+      "Sana birçok konuda yardımcı olabilirim:\n• Doğal Türkçe sohbet edebiliriz.\n• Merak ettiğin şehirleri, kişileri ve bilimsel konuları canlı araştırıp özetlerim.\n• '/ciz Ordu', '/ciz Uzay', '/ciz Kedi' gibi komutlarla gerçekçi görseller getiririm.\n• Matematik işlemlerini anında çözer, fıkra ve bilmeceler paylaşırım."
+    ]
+  },
+  {
+    anahtarlar: ["teşekkür", "sağ ol", "eyvallah", "adamsın", "harikasın", "mükemmelsin", "süpersin"],
+    cevaplar: [
+      "Rica ederim! Yardımcı olabildiysem ne mutlu bana. Başka bir isteğin olursa buradayım!",
+      "Ne demek, her zaman yanındayım! İstediğin zaman yeni soru sorabilirsin."
+    ]
+  },
+  {
+    anahtarlar: ["fıkra", "şaka", "güldür", "espri"],
+    cevaplar: [
+      "Temel yeni aldığı akıllı saate bakıp duruyormuş. Arkadaşı sormuş: 'Ne bakıyorsun öyle?' Temel: 'Pil bitiyor yazıyor ama saat hala çalışıyor, beni kandırıyor!'",
+      "Öğretmen sormuş: 'Dünya neden kendi etrafında döner?' Öğrenci cevap vermiş: 'Dönerci dükkanları kapanmasın diye öğretmenim!'",
+      "İki bilgisayar konuşuyormuş, biri diğerine demiş ki: 'Bugün çok yavaşsın, uykunu mu alamadın?' Diğeri cevap vermiş: 'Hayır, hafızam dolmuş!'"
+    ]
+  },
+  {
+    anahtarlar: ["ilginç bilgi", "bilgi söyle", "biliyor musun"],
+    cevaplar: [
+      "Biliyor musun? Ahtapotların üç tane kalbi, dokuz tane beyni ve mavi renkli kanları vardır!",
+      "Satürn ve Jüpiter gezegenlerinde atmosferdeki yüksek basınç nedeniyle elmas yağmurları yağmaktadır.",
+      "Bal, doğal yapısındaki düşük nem ve asidik özellik sayesinde binlerce yıl boyunca hiç bozulmadan kalabilen tek besindir."
+    ]
+  },
+  {
+    anahtarlar: ["bilmece", "soru sor"],
+    cevaplar: [
+      "İşte sana bir bilmece: Çarşıdan aldım bir tane, eve geldim bin tane. Nedir bu? (Cevap: Nar)",
