@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>BeyinZekaTR - Groq AI</title>
+<title>BeyinZekaTR - AI Asistan</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', sans-serif; }
   body { background: #0b1120; color: #f8fafc; display: flex; justify-content: center; align-items: center; min-height: 100vh; padding: 10px; }
@@ -26,15 +26,15 @@
 
 <div class="app">
   <div class="header">
-    <h1>BeyinZekaTR (Groq AI)</h1>
-    <button class="key-btn" onclick="resetKey()">Anahtar Değiştir</button>
+    <h1>BeyinZekaTR</h1>
+    <button class="key-btn" onclick="resetKey()">Groq Anahtarı</button>
   </div>
-  <div class="key-box" id="keyArea">
-    <input type="password" id="apiKeyInput" placeholder="Yeni Groq API Anahtarını (gsk_...) buraya yapıştır...">
+  <div class="key-box" id="keyArea" style="display:none;">
+    <input type="password" id="apiKeyInput" placeholder="İsteğe bağlı Groq Anahtarı (gsk_...)...">
     <button class="save" onclick="saveKey()">Kaydet</button>
   </div>
   <div class="chat" id="chat">
-    <div class="msg bot">Merhaba! Ben Groq destekli <b>BeyinZekaTR</b>. Bana Türkçe soru sorabilir veya <b>/ciz a cute cat</b> yazarak resim yaptırabilirsin.</div>
+    <div class="msg bot">Merhaba! Ben <b>BeyinZekaTR</b>. Bana istediğin her şeyi Türkçe sorabilir veya <b>/ciz a cute cat</b> yazarak resim yaptırabilirsin.</div>
   </div>
   <div class="input-area">
     <input type="text" id="inp" placeholder="Bir mesaj yaz veya /ciz a cute cat..." onkeypress="if(event.key==='Enter') send()">
@@ -43,19 +43,20 @@
 </div>
 
 <script>
-window.onload = () => { if (localStorage.getItem("groq_bz_key")) document.getElementById("keyArea").style.display = "none"; };
-function resetKey() { localStorage.removeItem("groq_bz_key"); document.getElementById("keyArea").style.display = "flex"; document.getElementById("apiKeyInput").value = ""; }
+function resetKey() {
+  const box = document.getElementById("keyArea");
+  box.style.display = box.style.display === "none" ? "flex" : "none";
+}
+
 function saveKey() {
   const v = document.getElementById("apiKeyInput").value.trim();
-  if (!v.startsWith("gsk_")) { alert("Lütfen gsk_ ile başlayan yeni Groq anahtarını gir!"); return; }
+  if (!v.startsWith("gsk_")) { alert("Lütfen gsk_ ile başlayan geçerli bir Groq anahtarı gir!"); return; }
   localStorage.setItem("groq_bz_key", v);
   document.getElementById("keyArea").style.display = "none";
   alert("Groq anahtarı kaydedildi!");
 }
 
 async function send() {
-  const key = localStorage.getItem("groq_bz_key");
-  if (!key) { alert("Önce yukarıdaki kutuya yeni Groq anahtarını yapıştırıp Kaydet'e bas!"); return; }
   const inp = document.getElementById('inp');
   const txt = inp.value.trim();
   if (!txt) return;
@@ -67,8 +68,13 @@ async function send() {
     if (!p) { add("Örnek: /ciz a cute cat", 'bot'); return; }
     const id = add("Görsel çiziliyor (15-20 sn)...", 'bot');
     drawHorde(p, id);
-  } else {
-    const id = add("Groq düşünüyor...", 'bot');
+    return;
+  }
+
+  const id = add("Yazıyor...", 'bot');
+  const key = localStorage.getItem("groq_bz_key");
+
+  if (key) {
     try {
       const res = await fetch("https://groq.com", {
         method: "POST",
@@ -76,19 +82,29 @@ async function send() {
         body: JSON.stringify({
           model: "llama-3.3-70b-versatile",
           messages: [
-            { role: "system", content: "Sen BeyinZekaTR adında, Türkçe konuşan çok zeki ve yardımsever bir yapay zeka asistanısın." },
+            { role: "system", content: "Sen BeyinZekaTR adında, Türkçe konuşan çok zeki bir yapay zeka asistanısın." },
             { role: "user", content: txt }
           ]
         })
       });
       const data = await res.json();
-      if (data.error) { document.getElementById(id).innerText = "Anahtar Hatası: " + data.error.message; return; }
-      document.getElementById(id).innerText = data.choices[0].message.content;
-    } catch (e) {
-      document.getElementById(id).innerText = "Bağlantı hatası: Telefon internetine bağlı olduğundan emin ol.";
-    }
-    scroll();
+      if (data && data.choices && data.choices[0]) {
+        document.getElementById(id).innerText = data.choices[0].message.content;
+        scroll();
+        return;
+      }
+    } catch (e) {}
   }
+
+  try {
+    const promptText = encodeURIComponent("Sen BeyinZekaTR adında Türkçe konuşan yardımsever bir yapay zeka asistanısın. Sadece Türkçe cevap ver. Soru: " + txt);
+    const res2 = await fetch("https://pollinations.ai" + promptText);
+    const reply = await res2.text();
+    document.getElementById(id).innerText = reply;
+  } catch (e2) {
+    document.getElementById(id).innerText = "Şu an sunucular yoğun, birkaç saniye sonra tekrar dene.";
+  }
+  scroll();
 }
 
 async function drawHorde(prompt, id) {
